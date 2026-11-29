@@ -10,7 +10,8 @@ EcoRide est une application web de covoiturage mettant l'accent sur l'écologie 
 - Proposer des trajets en tant que conducteur
 - Réserver des places en tant que passager
 - Gérer leurs crédits (monnaie interne de la plateforme)
-- Noter et évaluer les autres utilisateurs
+- Valider la fin d'un trajet ou signaler un problème, puis noter le chauffeur
+- Filtrer les trajets (écologique, prix, durée, note du chauffeur)
 - Privilégier les véhicules écologiques (voitures électriques)
 
 ## Technologies utilisées
@@ -28,7 +29,7 @@ EcoRide est une application web de covoiturage mettant l'accent sur l'écologie 
 - **Authentification**: JWT (JSON Web Tokens)
 - **Hashing**: bcrypt (10 rounds)
 - **Email**: Nodemailer (SMTP)
-- **Validation**: Zod + validation côté serveur
+- **Validation**: contrôles côté serveur dans chaque route API (et côté client dans les formulaires)
 
 ### Bases de données
 - **Relationnelle**: PostgreSQL 16 (Supabase ready)
@@ -38,13 +39,13 @@ EcoRide est une application web de covoiturage mettant l'accent sur l'écologie 
   - MongoDB : Logs, notifications, statistiques temps réel
 
 ### Sécurité
-- ✅ JWT avec expiration (7 jours)
-- ✅ Protection CSRF
-- ✅ Rate limiting
-- ✅ Validation et sanitisation des entrées
-- ✅ Protection SQL injection (via Prisma ORM)
-- ✅ HTTPS en production
+- ✅ JWT signé avec expiration (7 jours), secret obligatoire
 - ✅ Hashage bcrypt des mots de passe
+- ✅ Validation des entrées côté serveur
+- ✅ Protection SQL injection (requêtes paramétrées via Prisma)
+- ✅ HTTPS en production
+
+Le détail est dans la section [Sécurité implémentée](#sécurité-implémentée).
 
 ### DevOps & Tools
 - **Versioning**: Git + GitHub
@@ -223,9 +224,9 @@ Des comptes de test sont disponibles après l'exécution du seed (tous les mots 
 | 🛡️ **Admin** | admin@ecoride.com | Password123! | 1000 |
 
 **Fonctionnalités testables par rôle** :
-- **Passager** : Rechercher, réserver, annuler, noter
-- **Conducteur** : Gérer son rôle, ses véhicules et ses préférences (profil), créer trajets, démarrer/terminer
-- **Employé** : Valider/rejeter avis en attente
+- **Passager** : Rechercher et filtrer, réserver (double confirmation), annuler, valider un trajet terminé ou signaler un problème, laisser un avis. Le compte de démo a un trajet terminé à valider.
+- **Conducteur** : Gérer son rôle, ses véhicules et ses préférences (profil), créer trajets, démarrer/terminer. Les crédits sont versés quand le passager valide le trajet.
+- **Employé** : Valider/rejeter les avis, consulter les trajets signalés et les clôturer (le chauffeur est alors payé)
 - **Admin** : Dashboard analytics, créer employés, suspendre comptes
 
 ---
@@ -233,26 +234,31 @@ Des comptes de test sont disponibles après l'exécution du seed (tous les mots 
 ## Sécurité implémentée
 
 ✅ **Authentification** :
-- JWT avec expiration (7 jours)
-- Refresh tokens (optionnel)
-- Hashage bcrypt des mots de passe (10 rounds)
+- Mots de passe hashés avec bcrypt (10 rounds), jamais renvoyés par l'API
+- Mot de passe fort exigé : 8 caractères minimum, une majuscule, un chiffre et un caractère spécial
+- Jeton JWT signé, valable 7 jours. `JWT_SECRET` est obligatoire : sans lui, aucun jeton n'est émis ni accepté
+- Un compte suspendu ne peut plus se connecter
 
 ✅ **Autorisation** :
-- RBAC (Role-Based Access Control) - 4 rôles
-- Middleware de vérification des rôles
-- Routes API protégées
+- 5 rôles : passager, chauffeur, passager et chauffeur, employé, administrateur
+- Chaque route API protégée vérifie le jeton, et les actions sensibles relisent le rôle en base (création de trajet, espace employé, espace admin)
+- Un utilisateur ne peut agir que sur ses propres réservations, trajets et véhicules
+- Le compte administrateur n'est créé que par le seed, jamais depuis l'application
 
 ✅ **Protection des données** :
-- Validation côté client ET serveur (Zod)
-- Sanitisation des entrées utilisateur
-- Protection SQL injection (Prisma ORM paramétré)
-- Protection XSS (échappement HTML)
+- Validation des entrées côté serveur dans chaque route (formats, longueurs, bornes), en plus des contrôles dans les formulaires
+- Requêtes SQL paramétrées via Prisma, y compris les requêtes brutes des statistiques (protection contre l'injection SQL)
+- Affichage via React, qui échappe le contenu par défaut (protection XSS)
+- Opérations sur les crédits faites dans des transactions, pour éviter les doubles paiements
 
 ✅ **Infrastructure** :
-- HTTPS en production (certificat SSL via Vercel)
-- CSRF tokens (à implémenter selon besoins)
-- Rate limiting (à implémenter selon besoins)
-- Variables d'environnement sécurisées (.env jamais committé)
+- HTTPS en production (certificat fourni par Vercel)
+- Secrets dans des variables d'environnement, `.env` jamais commité (voir `.env.example`)
+- Le jeton est envoyé dans l'en-tête `Authorization` et non dans un cookie, ce qui écarte les attaques CSRF
+
+**Limites connues** :
+- Pas de limitation du nombre de requêtes (rate limiting) sur la connexion
+- Un jeton reste valide jusqu'à son expiration, même après une suspension du compte
 
 ---
 

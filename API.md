@@ -255,6 +255,49 @@ Cancel a booking and refund credits.
 
 ---
 
+### PUT `/bookings/:id/validate` 🔒
+
+Après l'arrivée, le passager confirme que le trajet s'est bien passé (le chauffeur est payé) ou signale un problème.
+
+```json
+{ "ok": true }
+{ "ok": false, "comment": "Le chauffeur est arrivé avec 45 minutes de retard." }
+```
+
+---
+
+## ⭐ Reviews
+
+### POST `/reviews` 🔒
+
+Avis et note (1 à 5) sur le chauffeur, après la validation du trajet. Publié après modération.
+
+```json
+{ "bookingId": "…", "rating": 5, "comment": "Très bon trajet, chauffeur ponctuel." }
+```
+
+### GET `/reviews/pending` 🔒 (employé, admin)
+### PUT `/reviews/:id/approve` 🔒 (employé, admin)
+### PUT `/reviews/:id/reject` 🔒 (employé, admin)
+
+---
+
+## 🚨 Incidents
+
+### GET `/incidents` 🔒 (employé, admin)
+
+Trajets signalés : numéro du trajet, pseudo et email du passager et du chauffeur, dates et lieux, commentaire.
+
+### PUT `/incidents/:id/resolve` 🔒 (employé, admin)
+
+Clôture un signalement après contact avec le chauffeur, qui reçoit alors ses crédits.
+
+```json
+{ "note": "Chauffeur contacté, retard dû à un accident sur l'autoroute." }
+```
+
+---
+
 ## 👤 Users
 
 ### GET `/users/profile` 🔒
