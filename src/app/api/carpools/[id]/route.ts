@@ -30,6 +30,7 @@ export async function GET(
           select: {
             brand: true,
             model: true,
+            color: true,
             energyType: true,
             seats: true,
           },
@@ -106,6 +107,7 @@ export async function GET(
         petsAllowed: false,
         musicAllowed: true,
         talkingAllowed: true,
+        customPreferences: [],
       },
       reviews: reviews.map((review) => ({
         id: review.id,

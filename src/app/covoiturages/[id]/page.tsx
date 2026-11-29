@@ -38,6 +38,7 @@ interface Driver {
 interface Vehicle {
   brand: string;
   model: string;
+  color?: string;
   energyType: "ELECTRIC" | "HYBRID" | "GASOLINE" | "DIESEL";
 }
 
@@ -46,6 +47,7 @@ interface Preferences {
   petsAllowed: boolean;
   musicAllowed: boolean;
   talkingAllowed: boolean;
+  customPreferences?: string[];
 }
 
 interface CarpoolDetail {
@@ -295,6 +297,12 @@ export default function CarpoolDetailPage() {
                       {carpool.vehicle.energyType === "DIESEL" && "Diesel"}
                     </p>
                   </div>
+                  {carpool.vehicle.color && (
+                    <div>
+                      <p className="text-sm text-gray-500">Couleur</p>
+                      <p className="font-semibold">{carpool.vehicle.color}</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -371,6 +379,19 @@ export default function CarpoolDetailPage() {
                     </div>
                   </div>
                 </div>
+                {carpool.preferences.customPreferences &&
+                  carpool.preferences.customPreferences.length > 0 && (
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <p className="text-sm text-gray-500 mb-2">Autres préférences</p>
+                      <ul className="list-disc pl-5 space-y-1">
+                        {carpool.preferences.customPreferences.map((pref) => (
+                          <li key={pref} className="text-gray-800">
+                            {pref}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
               </CardContent>
             </Card>
 
