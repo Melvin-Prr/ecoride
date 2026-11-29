@@ -58,11 +58,6 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">Informations</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/about" className="hover:text-primary transition">
-                  À propos
-                </Link>
-              </li>
-              <li>
                 <Link href="/legal/mentions-legales" className="hover:text-primary transition">
                   Mentions légales
                 </Link>
