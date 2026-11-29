@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
       });
 
       // Deduct credits from passenger
-      await tx.user.update({
+      const updatedPassenger = await tx.user.update({
         where: { id: user.userId },
         data: {
           credits: {
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      return booking;
+      return { ...booking, remainingCredits: updatedPassenger.credits };
     });
 
     // Send booking confirmation email to passenger
@@ -200,6 +200,7 @@ export async function POST(request: NextRequest) {
         },
         message: "Réservation confirmée !",
         creditsUsed: totalCost,
+        remainingCredits: result.remainingCredits,
       },
       201
     );
