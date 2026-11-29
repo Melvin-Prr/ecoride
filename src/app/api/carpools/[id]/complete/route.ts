@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
 import { errorResponse, successResponse } from "@/lib/api-response";
@@ -56,40 +56,26 @@ where: { id: carpoolId },
       );
     }
 
-    // Calculate total seats booked for completed trip
     const confirmedBookings = carpool.bookings;
-    const totalSeatsBooked = confirmedBookings.reduce(
-      (sum: number, booking: { seats: number }) => sum + booking.seats,
-      0
-    );
 
-    // Driver earns the price they set per seat; the platform keeps the
-    // difference with platformPrice (2 credits per seat).
-    const creditsToAward = carpool.pricePerSeat * totalSeatsBooked;
-
-    // Transaction: Mark trip as completed and credit driver
-    const result = await prisma.$transaction(async (tx: any) => {
-      // Update carpool status
-      const updatedCarpool = await tx.carpool.update({
+    // Mark the trip as arrived. The driver is not paid yet: each passenger
+    // must first confirm the trip went well (US11).
+    const updatedCarpool = await prisma.$transaction(async (tx) => {
+      const updated = await tx.carpool.update({
         where: { id: carpoolId },
         data: { status: "COMPLETED" },
       });
 
-      // Credit the driver
-      const updatedDriver = await tx.user.update({
-        where: { id: userId },
-        data: {
-          credits: {
-            increment: creditsToAward,
-          },
-        },
+      await tx.booking.updateMany({
+        where: { carpoolId, status: "CONFIRMED" },
+        data: { validation: "PENDING" },
       });
 
-      return { carpool: updatedCarpool, driver: updatedDriver, creditsToAward };
+      return updated;
     });
 
     // Send trip completed emails with review request to all passengers
-    const emailPromises = confirmedBookings.map((booking: any) =>
+    const emailPromises = confirmedBookings.map((booking) =>
       sendTripCompletedNotification({
         passengerName: booking.passenger.pseudo,
         passengerEmail: booking.passenger.email,
@@ -111,23 +97,15 @@ where: { id: carpoolId },
     );
 
     // Create notifications for all passengers and driver
-    confirmedBookings.forEach((booking: any) => {
+    confirmedBookings.forEach((booking) => {
       createNotification({
         userId: booking.passengerId,
         type: "trip_complete",
         title: "Trajet terminé",
-        message: `Le trajet ${carpool.departure} → ${carpool.destination} est terminé. Laissez un avis !`,
+        message: `Le trajet ${carpool.departure} → ${carpool.destination} est terminé. Confirmez qu'il s'est bien passé depuis votre espace.`,
         data: { carpoolId: carpool.id, bookingId: booking.id },
       }).catch(console.error);
     });
-
-    createNotification({
-      userId: userId,
-      type: "credits",
-      title: "Crédits gagnés",
-      message: `Vous avez gagne ${result.creditsToAward} credits pour votre trajet`,
-      data: { carpoolId: carpool.id, credits: result.creditsToAward },
-    }).catch(console.error);
 
     // Log trip completion
     createLog({
@@ -136,15 +114,17 @@ where: { id: carpoolId },
       userId: userId,
       details: {
         carpoolId: carpool.id,
-        creditsAwarded: result.creditsToAward,
         passengersCount: confirmedBookings.length,
       },
       statusCode: 200,
     }).catch(console.error);
 
     return successResponse({
-      ...result,
-      message: `Trajet terminé avec succès. Vous avez gagné ${result.creditsToAward} crédits.`,
+      carpool: updatedCarpool,
+      message:
+        confirmedBookings.length > 0
+          ? "Trajet terminé. Vos crédits seront versés dès que les passagers auront confirmé que tout s'est bien passé."
+          : "Trajet terminé.",
     });
   } catch (error) {
     console.error("Complete carpool error:", error);

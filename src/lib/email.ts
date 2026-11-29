@@ -202,11 +202,11 @@ export async function sendTripCompletedNotification(data: TripCompletedData) {
           
           <p>Nous espérons que vous avez passé un bon voyage ! 🎉</p>
           
-          <p><strong>Donnez votre avis :</strong><br>
-          Votre feedback est précieux pour notre communauté. Prenez quelques instants pour évaluer votre conducteur.</p>
+          <p><strong>Validez votre trajet :</strong><br>
+          Rendez-vous dans votre espace pour confirmer que tout s'est bien passé ou signaler un problème. Vous pourrez aussi laisser un avis et une note à votre chauffeur.</p>
           
-          <a href="${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/covoiturages/${data.carpoolId}" class="button">
-            Laisser un avis
+          <a href="${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/profile" class="button">
+            Valider mon trajet
           </a>
           
           <p>Merci d'avoir choisi EcoRide pour vos déplacements ! 🌍</p>
@@ -222,7 +222,7 @@ export async function sendTripCompletedNotification(data: TripCompletedData) {
   return transporter.sendMail({
     from: `"EcoRide" <${process.env.SMTP_USER}>`,
     to: data.passengerEmail,
-    subject: "✅ Trajet terminé - Donnez votre avis - EcoRide",
+    subject: "✅ Trajet terminé - Validez votre trajet - EcoRide",
     html,
   });
 }
