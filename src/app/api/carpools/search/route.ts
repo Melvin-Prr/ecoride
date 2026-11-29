@@ -31,6 +31,11 @@ export async function GET(request: NextRequest) {
       };
     }
 
+    // Never list trips from previous days
+    const startOfToday = new Date();
+    startOfToday.setUTCHours(0, 0, 0, 0);
+    where.departureDate = { gte: startOfToday };
+
     if (date) {
       // Search for carpools on the specified date
       const searchDate = new Date(date);
@@ -38,7 +43,7 @@ export async function GET(request: NextRequest) {
       nextDay.setDate(nextDay.getDate() + 1);
 
       where.departureDate = {
-        gte: searchDate,
+        gte: searchDate > startOfToday ? searchDate : startOfToday,
         lt: nextDay,
       };
     }
