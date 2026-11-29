@@ -88,8 +88,8 @@ EcoRide est une application web de covoiturage mettant l'accent sur l'écologie 
 #### 1. Cloner le repository
 
 ```bash
-git clone https://github.com/ItzShinow/EcoRide.git
-cd EcoRide
+git clone https://github.com/Melvin-Prr/ecoride.git
+cd ecoride
 ```
 
 #### 2. Installer les dépendances
@@ -104,31 +104,24 @@ pnpm install
 
 #### 3. Configurer les variables d'environnement
 
-Créer un fichier `.env` ou `.env.local` à la racine du projet :
+Copier le modèle puis remplir les valeurs :
 
-```env
-# PostgreSQL Database
-DATABASE_URL="postgresql://user:password@localhost:5432/ecoride"
+```bash
+cp .env.example .env
+```
 
-# MongoDB Database
-MONGODB_URI="mongodb://localhost:27017/ecoride"
-# OU MongoDB Atlas (cloud gratuit)
-# MONGODB_URI="mongodb+srv://user:password@cluster.mongodb.net/ecoride"
+| Variable | Rôle |
+|----------|------|
+| `DATABASE_URL` | Connexion PostgreSQL |
+| `MONGODB_URI` | Connexion MongoDB (logs et notifications) |
+| `JWT_SECRET` | Secret de signature des jetons de connexion. **Obligatoire**, aucune valeur par défaut |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Envoi des emails |
+| `NEXT_PUBLIC_APP_URL` | URL publique de l'application (liens dans les emails) |
 
-# JWT Authentication
-JWT_SECRET="votre-secret-jwt-ultra-securise-minimum-32-caracteres"
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="votre-secret-nextauth"
+Générer un `JWT_SECRET` :
 
-# Email Notifications (Nodemailer - SMTP)
-SMTP_HOST="smtp.gmail.com"
-SMTP_PORT="587"
-SMTP_SECURE="false"
-SMTP_USER="votre-email@gmail.com"
-SMTP_PASS="votre-mot-de-passe-application-gmail"
-
-# Application URL
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 **Notes importantes** :
@@ -140,15 +133,14 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 **Option A : Utiliser Prisma (recommandé)**
 
 ```bash
-# Générer le client Prisma
-npx prisma generate
+# Créer les tables (applique les migrations de prisma/migrations)
+npm run db:migrate
 
-# Exécuter les migrations
-npx prisma migrate dev --name init
-
-# Peupler avec les données de test
-npx prisma db seed
+# Peupler avec les données de démonstration
+npm run db:seed
 ```
+
+⚠️ Le seed **réinitialise toutes les données** puis recrée les comptes de test. Les trajets de démonstration sont datés à partir du jour où le seed est lancé : relancez-le avant une démonstration pour avoir des trajets à venir.
 
 **Option B : Utiliser les scripts SQL manuels**
 
@@ -186,8 +178,10 @@ npm run dev          # Démarre le serveur de développement (port 3000)
 npm run build        # Compile l'application pour la production
 npm start            # Démarre le serveur de production
 npm run lint         # Vérifie le code avec ESLint
-npx prisma studio    # Ouvre l'interface Prisma Studio (DB GUI)
-npx prisma migrate   # Gère les migrations de base de données
+npm run db:migrate   # Applique les migrations (prisma migrate deploy)
+npm run db:migrate:dev # Crée une nouvelle migration après une modification du schéma
+npm run db:seed      # Réinitialise et remplit la base avec les données de démonstration
+npm run db:studio    # Ouvre l'interface Prisma Studio (DB GUI)
 ```
 
 ------
@@ -197,20 +191,20 @@ npx prisma migrate   # Gère les migrations de base de données
 ### Architecture hybride PostgreSQL + MongoDB
 
 **PostgreSQL** : Données métier relationnelles (6 tables)
-- `users` - Utilisateurs (4 rôles : PASSENGER, DRIVER, EMPLOYEE, ADMIN)
-- `vehicles` - Véhicules des conducteurs (marque, modèle, énergie)
+- `users` - Utilisateurs (5 rôles : PASSENGER, DRIVER, PASSENGER_DRIVER, EMPLOYEE, ADMIN)
+- `vehicles` - Véhicules des conducteurs (plaque, date de 1re immatriculation, marque, modèle, couleur, énergie, places)
 - `carpools` - Trajets de covoiturage
 - `bookings` - Réservations des passagers
 - `reviews` - Avis et évaluations (statut : PENDING, APPROVED, REJECTED)
-- `preferences` - Préférences des conducteurs (fumeur, animaux, autres)
+- `preferences` - Préférences des conducteurs (fumeur, animaux, musique, discussion, préférences personnalisées)
 
 **MongoDB** : Données non-relationnelles (2 collections)
 - `logs` - Historique détaillé des actions (timestamp, userId, action, IP, userAgent)
 - `notifications` - Notifications utilisateur en temps réel
 
 **Enums utilisés** :
-- `UserRole` : PASSENGER, DRIVER, EMPLOYEE, ADMIN
-- `CarpoolStatus` : SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED
+- `UserRole` : PASSENGER, DRIVER, PASSENGER_DRIVER, EMPLOYEE, ADMIN
+- `CarpoolStatus` : PENDING, IN_PROGRESS, COMPLETED, CANCELLED
 - `BookingStatus` : PENDING, CONFIRMED, CANCELLED
 - `ReviewStatus` : PENDING, APPROVED, REJECTED
 - `EnergyType` : GASOLINE, DIESEL, ELECTRIC, HYBRID
@@ -224,13 +218,13 @@ Des comptes de test sont disponibles après l'exécution du seed (tous les mots 
 | Rôle | Email | Mot de passe | Crédits |
 |------|-------|--------------|---------|
 | 👤 **Passager** | passenger@ecoride.com | Password123! | 50 |
-| 🚗 **Conducteur** | driver@ecoride.com | Password123! | 100 |
-| 👔 **Employé** | employee@ecoride.com | Password123! | 0 |
+| 🚗 **Conducteur** | driver@ecoride.com | Password123! | 50 |
+| 👔 **Employé** | employee@ecoride.com | Password123! | 100 |
 | 🛡️ **Admin** | admin@ecoride.com | Password123! | 1000 |
 
 **Fonctionnalités testables par rôle** :
 - **Passager** : Rechercher, réserver, annuler, noter
-- **Conducteur** : Créer trajets, démarrer/terminer, gérer véhicules
+- **Conducteur** : Gérer son rôle, ses véhicules et ses préférences (profil), créer trajets, démarrer/terminer
 - **Employé** : Valider/rejeter avis en attente
 - **Admin** : Dashboard analytics, créer employés, suspendre comptes
 
@@ -301,7 +295,24 @@ git commit -m "docs: update README with deployment steps"
 
 ### Application déployée
 
-**URL de production** : https://ecoride.vercel.app
+**URL de production** : _à compléter après le déploiement_
+
+### Étapes de déploiement (Vercel + Neon + MongoDB Atlas)
+
+1. **PostgreSQL** : créer une base sur [Neon](https://neon.tech) (ou Supabase) et copier son URL de connexion.
+2. **MongoDB** : créer un cluster gratuit sur [MongoDB Atlas](https://www.mongodb.com/atlas), un utilisateur, et autoriser l'accès réseau `0.0.0.0/0` (les fonctions Vercel n'ont pas d'IP fixe).
+3. **Créer les tables et les données de démonstration** depuis votre poste, avec l'URL de production :
+
+   ```bash
+   DATABASE_URL="<url-postgres-de-production>" npm run db:migrate
+   DATABASE_URL="<url-postgres-de-production>" npm run db:seed
+   ```
+
+4. **Vercel** : importer le dépôt GitHub, puis dans *Settings > Environment Variables* ajouter toutes les variables de `.env.example` (`NEXT_PUBLIC_APP_URL` = l'URL Vercel du projet). Les variables doivent exister **avant** le premier build.
+5. Déployer. Chaque push sur `main` redéploie automatiquement.
+6. **Vérifier** : se connecter avec les comptes de test, rechercher un trajet, réserver, et ouvrir l'espace admin.
+
+Après une modification de `prisma/schema.prisma`, créer une migration en local (`npm run db:migrate:dev`), la commiter, puis relancer `npm run db:migrate` sur la base de production.
 
 ---
 
