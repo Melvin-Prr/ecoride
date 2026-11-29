@@ -9,6 +9,7 @@ import {
 } from "@/lib/api-response";
 import { sendBookingConfirmation } from "@/lib/email";
 import { createLog, createNotification } from "@/lib/logging";
+import { getDepartureDateTime } from "@/lib/carpool";
 
 export async function POST(request: NextRequest) {
   try {
@@ -37,6 +38,15 @@ export async function POST(request: NextRequest) {
     // Check if user is the driver
     if (carpool.driverId === user.userId) {
       return errorResponse("Vous ne pouvez pas réserver votre propre covoiturage");
+    }
+
+    // Only upcoming trips that have not started can be booked
+    if (carpool.status !== "PENDING" || getDepartureDateTime(carpool) <= new Date()) {
+      return errorResponse("Ce covoiturage n'est plus disponible à la réservation");
+    }
+
+    if (!Number.isInteger(seats) || seats < 1) {
+      return errorResponse("Le nombre de places est invalide");
     }
 
     // Check if seats are available
