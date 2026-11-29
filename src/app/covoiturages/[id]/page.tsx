@@ -69,12 +69,14 @@ interface CarpoolDetail {
 export default function CarpoolDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { user, token } = useAuth();
+  const { user, token, refreshUser } = useAuth();
   const carpoolId = params.id as string;
   
   const [carpool, setCarpool] = useState<CarpoolDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [booking, setBooking] = useState(false);
+  // US6: booking needs two confirmations (0 = closed, 1 = summary, 2 = final check)
+  const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
 
   useEffect(() => {
     const fetchCarpool = async () => {
@@ -133,13 +135,15 @@ export default function CarpoolDetailPage() {
       return;
     }
 
-    // Show confirmation modal
-    const confirmed = confirm(
-      `Confirmer la réservation ?\n\nCela vous coûtera ${carpool.platformPrice} crédits.\nVous avez actuellement ${user.credits} crédits.`
-    );
-    
-    if (!confirmed) return;
+    setConfirmStep(1);
+  };
 
+  const confirmBooking = async () => {
+    if (!carpool || !token) {
+      return;
+    }
+
+    setConfirmStep(0);
     setBooking(true);
     
     try {
@@ -158,6 +162,7 @@ export default function CarpoolDetailPage() {
 
       if (response.ok) {
         alert(`Réservation confirmée ! Il vous reste ${data.data.remainingCredits} crédits.`);
+        await refreshUser();
         // Refresh carpool data to update available seats
         const refreshResponse = await fetch(`/api/carpools/${carpoolId}`);
         const refreshData = await refreshResponse.json();
@@ -502,7 +507,7 @@ export default function CarpoolDetailPage() {
                   className="w-full text-white"
                   size="lg"
                   onClick={handleBooking}
-                  disabled={booking || !hasAvailableSeats || (!user || !hasEnoughCredits)}
+                  disabled={booking || !hasAvailableSeats || (!!user && !hasEnoughCredits)}
                 >
                   {getBookingButtonText()}
                 </Button>
@@ -517,6 +522,55 @@ export default function CarpoolDetailPage() {
           </div>
         </div>
       </div>
+
+      {confirmStep > 0 && user && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-confirm-title"
+        >
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle id="booking-confirm-title">
+                {confirmStep === 1 ? "Confirmer la réservation" : "Dernière vérification"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {confirmStep === 1 ? (
+                <div className="space-y-2 text-gray-700">
+                  <p>
+                    <strong>
+                      {carpool.departure} → {carpool.destination}
+                    </strong>
+                  </p>
+                  <p>
+                    {new Date(carpool.departureDate).toLocaleDateString("fr-FR")} à {carpool.departureTime}
+                  </p>
+                  <p>
+                    Prix : <strong>{carpool.platformPrice} crédits</strong> (solde actuel : {user.credits} crédits)
+                  </p>
+                </div>
+              ) : (
+                <p className="text-gray-700">
+                  Vous allez utiliser <strong>{carpool.platformPrice} crédits</strong>. Il vous restera{" "}
+                  {user.credits - carpool.platformPrice} crédits. Confirmez-vous votre participation ?
+                </p>
+              )}
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setConfirmStep(0)}>
+                  Annuler
+                </Button>
+                {confirmStep === 1 ? (
+                  <Button onClick={() => setConfirmStep(2)}>Continuer</Button>
+                ) : (
+                  <Button onClick={confirmBooking}>Oui, je réserve</Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
