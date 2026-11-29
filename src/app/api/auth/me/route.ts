@@ -30,8 +30,11 @@ export async function GET(request: NextRequest) {
         vehicles: {
           select: {
             id: true,
+            licensePlate: true,
+            firstRegistrationDate: true,
             brand: true,
             model: true,
+            color: true,
             energyType: true,
             seats: true,
           },

@@ -6,6 +6,7 @@ import {
   errorResponse,
   unauthorizedResponse,
 } from "@/lib/api-response";
+import { isSelfSelectableRole } from "@/lib/roles";
 
 export async function PUT(request: NextRequest) {
   try {
@@ -18,8 +19,20 @@ export async function PUT(request: NextRequest) {
     const { role } = body;
 
     // Validate role
-    if (!role || !["PASSENGER", "DRIVER"].includes(role)) {
-      return errorResponse("Rôle invalide. Doit être PASSENGER ou DRIVER");
+    if (!isSelfSelectableRole(role)) {
+      return errorResponse("Rôle invalide. Doit être PASSENGER, DRIVER ou PASSENGER_DRIVER");
+    }
+
+    // Employees and admins keep the role the platform gave them
+    const current = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { role: true },
+    });
+    if (!current) {
+      return unauthorizedResponse();
+    }
+    if (current.role === "EMPLOYEE" || current.role === "ADMIN") {
+      return errorResponse("Votre rôle ne peut pas être modifié", 403);
     }
 
     // Update user role
@@ -95,9 +108,14 @@ export async function GET(request: NextRequest) {
       orderBy: { createdAt: "desc" },
     });
 
+    const reviewsCount = await prisma.review.count({
+      where: { recipientId: user.userId, status: "APPROVED" },
+    });
+
     return successResponse({
       bookings,
       carpools,
+      reviewsCount,
     });
   } catch (error) {
     console.error("Get profile error:", error);
