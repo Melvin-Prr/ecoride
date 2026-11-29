@@ -103,7 +103,7 @@ export default function CarpoolDetailPage() {
     fetchCarpool();
   }, [carpoolId, router]);
 
-  const isEco = carpool?.vehicle?.energyType === "ELECTRIC" || carpool?.vehicle?.energyType === "HYBRID";
+  const isEco = carpool?.vehicle?.energyType === "ELECTRIC";
   const hasAvailableSeats = (carpool?.availableSeats ?? 0) > 0;
   const hasEnoughCredits = (user?.credits || 0) >= (carpool?.platformPrice || 0);
 

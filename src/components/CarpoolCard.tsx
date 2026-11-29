@@ -33,7 +33,7 @@ export default function CarpoolCard({
   driver,
   vehicle,
 }: CarpoolCardProps) {
-  const isEco = vehicle.energyType === "ELECTRIC" || vehicle.energyType === "HYBRID";
+  const isEco = vehicle.energyType === "ELECTRIC";
   const formattedDate = new Date(departureDate).toLocaleDateString("fr-FR", {
     weekday: "short",
     day: "numeric",
