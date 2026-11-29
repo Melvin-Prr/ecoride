@@ -1,7 +1,18 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+/**
+ * Read the JWT secret from the environment.
+ * There is deliberately no fallback: a missing secret would let anyone forge tokens.
+ * Read lazily so that `next build` does not need the secret.
+ */
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET is not set. Add it to your environment variables.");
+  }
+  return secret;
+}
 
 export interface JWTPayload {
   userId: string;
@@ -31,15 +42,16 @@ export async function comparePassword(
  * Generate a JWT token
  */
 export function generateToken(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: "7d" });
 }
 
 /**
  * Verify and decode a JWT token
  */
 export function verifyToken(token: string): JWTPayload | null {
+  const secret = getJwtSecret();
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+    return jwt.verify(token, secret) as JWTPayload;
   } catch (error) {
     return null;
   }
