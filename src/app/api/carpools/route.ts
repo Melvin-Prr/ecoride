@@ -8,6 +8,8 @@ import {
   validationErrorResponse,
 } from "@/lib/api-response";
 import { createLog, createNotification } from "@/lib/logging";
+import { canDrive } from "@/lib/roles";
+import { getDepartureDateTime } from "@/lib/carpool";
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,6 +17,22 @@ export async function POST(request: NextRequest) {
     const user = await requireAuth(request);
     if (!user) {
       return unauthorizedResponse("Vous devez être connecté pour créer un covoiturage");
+    }
+
+    // Only drivers can publish a trip. The role is read from the database because
+    // the one in the token is out of date after a role change in the profile.
+    const driver = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { role: true, suspended: true },
+    });
+    if (!driver || driver.suspended) {
+      return unauthorizedResponse();
+    }
+    if (!canDrive(driver.role)) {
+      return errorResponse(
+        "Seuls les chauffeurs peuvent proposer un trajet. Choisissez le rôle chauffeur dans votre profil.",
+        403
+      );
     }
 
     const body = await request.json();
@@ -42,6 +60,12 @@ export async function POST(request: NextRequest) {
 
     if (!departureDate) {
       errors.departureDate = "La date de départ est requise";
+    } else if (
+      isNaN(new Date(departureDate).getTime()) ||
+      (departureTime &&
+        getDepartureDateTime({ departureDate: new Date(departureDate), departureTime }) <= new Date())
+    ) {
+      errors.departureDate = "La date de départ doit être dans le futur";
     }
 
     if (!departureTime) {
@@ -75,6 +99,12 @@ export async function POST(request: NextRequest) {
 
     if (!vehicle || vehicle.userId !== user.userId) {
       return errorResponse("Véhicule non trouvé ou non autorisé", 403);
+    }
+
+    if (availableSeats > vehicle.seats) {
+      return validationErrorResponse({
+        availableSeats: `Votre véhicule n'a que ${vehicle.seats} places`,
+      });
     }
 
     // Calculate platform price (driver price + 2 credits)

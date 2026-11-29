@@ -6,8 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
+import { canDrive } from "@/lib/roles";
+import Link from "next/link";
 import {
   MapPin,
   Calendar,
@@ -15,9 +16,6 @@ import {
   Euro,
   Car,
   Users,
-  Music,
-  Cigarette,
-  Dog,
   MessageCircle,
   AlertCircle,
 } from "lucide-react";
@@ -46,10 +44,6 @@ export default function CreateCarpoolPage() {
     availableSeats: 1,
     pricePerSeat: 10,
     vehicleId: "",
-    smokingAllowed: false,
-    petsAllowed: false,
-    musicAllowed: true,
-    talkingAllowed: true,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -61,8 +55,8 @@ export default function CreateCarpoolPage() {
     }
 
     if (user && token) {
-      if (user.role !== "DRIVER" && user.role !== "ADMIN") {
-        alert("Seuls les conducteurs peuvent créer des trajets. Veuillez mettre à jour votre profil.");
+      if (!canDrive(user.role)) {
+        alert("Seuls les chauffeurs peuvent créer des trajets. Choisissez le rôle chauffeur dans votre profil.");
         router.push("/profile");
         return;
       }
@@ -160,12 +154,6 @@ export default function CreateCarpoolPage() {
           availableSeats: formData.availableSeats,
           pricePerSeat: formData.pricePerSeat,
           vehicleId: formData.vehicleId,
-          preferences: {
-            smokingAllowed: formData.smokingAllowed,
-            petsAllowed: formData.petsAllowed,
-            musicAllowed: formData.musicAllowed,
-            talkingAllowed: formData.talkingAllowed,
-          },
         }),
       });
 
@@ -175,7 +163,10 @@ export default function CreateCarpoolPage() {
         alert("Trajet créé avec succès !");
         router.push(`/covoiturages/${data.data.id}`);
       } else {
-        setErrors({ general: data.error || "Erreur lors de la création du trajet" });
+        setErrors({
+          ...(data.errors || {}),
+          general: data.error || (data.errors ? "Veuillez corriger les champs indiqués" : "Erreur lors de la création du trajet"),
+        });
       }
     } catch (error) {
       console.error("Error creating carpool:", error);
@@ -213,9 +204,12 @@ export default function CreateCarpoolPage() {
                 <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
                 <div>
                   <h3 className="font-semibold text-gray-900 mb-2">Aucun véhicule enregistré</h3>
-                  <p className="text-gray-600">
+                  <p className="text-gray-600 mb-3">
                     Vous devez d&apos;abord ajouter un véhicule à votre profil pour proposer un trajet.
                   </p>
+                  <Button asChild size="sm">
+                    <Link href="/profile#vehicules">Ajouter un véhicule</Link>
+                  </Button>
                 </div>
               </div>
             </CardContent>
@@ -385,7 +379,8 @@ export default function CreateCarpoolPage() {
                     </div>
                     {errors.pricePerSeat && <p className="text-sm text-red-600">{errors.pricePerSeat}</p>}
                     <p className="text-sm text-gray-500">
-                      Prix plateforme (avec frais de 7%) : {Math.ceil(formData.pricePerSeat * 1.07)} crédits
+                      Prix affiché aux passagers (avec 2 crédits de frais plateforme) :{" "}
+                      {(formData.pricePerSeat || 0) + 2} crédits
                     </p>
                   </div>
 
@@ -416,6 +411,9 @@ export default function CreateCarpoolPage() {
                       </select>
                     </div>
                     {errors.vehicleId && <p className="text-sm text-red-600">{errors.vehicleId}</p>}
+                    <Link href="/profile#vehicules" className="text-sm text-primary hover:underline">
+                      + Ajouter un nouveau véhicule
+                    </Link>
                   </div>
                 </div>
               </CardContent>
@@ -430,59 +428,13 @@ export default function CreateCarpoolPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="smokingAllowed"
-                      checked={formData.smokingAllowed}
-                      onCheckedChange={(checked) =>
-                        setFormData({ ...formData, smokingAllowed: checked === true })
-                      }
-                    />
-                    <Label htmlFor="smokingAllowed" className="flex items-center gap-2 cursor-pointer">
-                      <Cigarette className="h-5 w-5 text-gray-600" />
-                      Tabac autorisé
-                    </Label>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="petsAllowed"
-                      checked={formData.petsAllowed}
-                      onCheckedChange={(checked) => setFormData({ ...formData, petsAllowed: checked === true })}
-                    />
-                    <Label htmlFor="petsAllowed" className="flex items-center gap-2 cursor-pointer">
-                      <Dog className="h-5 w-5 text-gray-600" />
-                      Animaux acceptés
-                    </Label>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="musicAllowed"
-                      checked={formData.musicAllowed}
-                      onCheckedChange={(checked) => setFormData({ ...formData, musicAllowed: checked === true })}
-                    />
-                    <Label htmlFor="musicAllowed" className="flex items-center gap-2 cursor-pointer">
-                      <Music className="h-5 w-5 text-gray-600" />
-                      Musique autorisée
-                    </Label>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="talkingAllowed"
-                      checked={formData.talkingAllowed}
-                      onCheckedChange={(checked) =>
-                        setFormData({ ...formData, talkingAllowed: checked === true })
-                      }
-                    />
-                    <Label htmlFor="talkingAllowed" className="flex items-center gap-2 cursor-pointer">
-                      <MessageCircle className="h-5 w-5 text-gray-600" />
-                      Discussion autorisée
-                    </Label>
-                  </div>
-                </div>
+                <p className="text-gray-600">
+                  Les préférences affichées aux passagers (fumeur, animaux, préférences personnelles) sont
+                  celles de votre profil.{" "}
+                  <Link href="/profile#preferences" className="text-primary hover:underline">
+                    Modifier mes préférences
+                  </Link>
+                </p>
               </CardContent>
             </Card>
 
