@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import DriverSettings from "@/components/DriverSettings";
+import TripFeedback from "@/components/TripFeedback";
 import { ROLE_LABELS, canDrive } from "@/lib/roles";
 
 export default function ProfilePage() {
@@ -163,7 +164,7 @@ export default function ProfilePage() {
   };
 
   const handleCompleteTrip = async (carpoolId: string) => {
-    if (!confirm("Confirmer l'arrivée à destination ? Vous recevrez vos crédits.")) {
+    if (!confirm("Confirmer l'arrivée à destination ? Vos crédits seront versés quand les passagers auront validé le trajet.")) {
       return;
     }
 
@@ -372,7 +373,11 @@ export default function ProfilePage() {
                                       : "bg-gray-100 text-gray-700"
                                   }`}
                                 >
-                                  {booking.status === "CONFIRMED"
+                                  {booking.status === "CONFIRMED" && booking.carpool.status === "COMPLETED"
+                                    ? "Terminé"
+                                    : booking.status === "CONFIRMED" && booking.carpool.status === "IN_PROGRESS"
+                                    ? "En cours"
+                                    : booking.status === "CONFIRMED"
                                     ? "Confirmé"
                                     : booking.status === "CANCELLED"
                                     ? "Annulé"
@@ -380,6 +385,9 @@ export default function ProfilePage() {
                                 </span>
                               </div>
                             </div>
+                            {token && booking.status === "CONFIRMED" && (
+                              <TripFeedback booking={booking} token={token} onChange={fetchProfileData} />
+                            )}
                             <div className="flex gap-2">
                               <Button asChild variant="outline" size="sm">
                                 <Link href={`/covoiturages/${booking.carpool.id}`}>
@@ -387,7 +395,7 @@ export default function ProfilePage() {
                                   <ArrowRight className="h-4 w-4 ml-2" />
                                 </Link>
                               </Button>
-                              {booking.status === "CONFIRMED" && (
+                              {booking.status === "CONFIRMED" && booking.carpool.status === "PENDING" && (
                                 <Button 
                                   variant="outline" 
                                   size="sm" 

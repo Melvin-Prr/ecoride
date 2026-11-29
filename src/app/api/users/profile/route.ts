@@ -81,6 +81,13 @@ export async function GET(request: NextRequest) {
             },
           },
         },
+        review: {
+          select: {
+            id: true,
+            rating: true,
+            status: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
