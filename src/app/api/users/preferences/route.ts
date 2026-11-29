@@ -35,6 +35,18 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const { smokingAllowed, petsAllowed, musicAllowed, talkingAllowed } = body;
 
+    // Free-text preferences added by the driver (US8)
+    const rawCustom: unknown = body.customPreferences ?? [];
+    if (!Array.isArray(rawCustom) || rawCustom.some((p) => typeof p !== "string")) {
+      return errorResponse("Les préférences personnalisées sont invalides");
+    }
+    const customPreferences = [
+      ...new Set(rawCustom.map((p: string) => p.trim()).filter((p: string) => p.length > 0)),
+    ];
+    if (customPreferences.length > 10 || customPreferences.some((p) => p.length > 100)) {
+      return errorResponse("10 préférences personnalisées maximum, de 100 caractères maximum");
+    }
+
     const preferences = await prisma.preference.upsert({
       where: { userId: user.userId },
       update: {
@@ -42,6 +54,7 @@ export async function PUT(request: NextRequest) {
         petsAllowed: petsAllowed ?? false,
         musicAllowed: musicAllowed ?? true,
         talkingAllowed: talkingAllowed ?? true,
+        customPreferences,
       },
       create: {
         userId: user.userId,
@@ -49,6 +62,7 @@ export async function PUT(request: NextRequest) {
         petsAllowed: petsAllowed ?? false,
         musicAllowed: musicAllowed ?? true,
         talkingAllowed: talkingAllowed ?? true,
+        customPreferences,
       },
     });
 

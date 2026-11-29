@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
+const LICENSE_PLATE_PATTERN = /^[A-Z]{2}-?\d{3}-?[A-Z]{2}$/;
+
 export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth(request);
@@ -35,10 +37,27 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { brand, model, energyType, seats } = body;
+    const brand = typeof body.brand === "string" ? body.brand.trim() : "";
+    const model = typeof body.model === "string" ? body.model.trim() : "";
+    const color = typeof body.color === "string" ? body.color.trim() : "";
+    const licensePlate =
+      typeof body.licensePlate === "string" ? body.licensePlate.trim().toUpperCase() : "";
+    const firstRegistrationDate = new Date(body.firstRegistrationDate);
+    const { energyType } = body;
+    const seats = Number(body.seats);
 
     // Validation
     const errors: Record<string, string> = {};
+
+    if (!LICENSE_PLATE_PATTERN.test(licensePlate)) {
+      errors.licensePlate = "La plaque doit être au format AB-123-CD";
+    }
+
+    if (!body.firstRegistrationDate || isNaN(firstRegistrationDate.getTime())) {
+      errors.firstRegistrationDate = "La date de première immatriculation est requise";
+    } else if (firstRegistrationDate > new Date()) {
+      errors.firstRegistrationDate = "La date de première immatriculation ne peut pas être dans le futur";
+    }
 
     if (!brand) {
       errors.brand = "La marque est requise";
@@ -48,11 +67,15 @@ export async function POST(request: NextRequest) {
       errors.model = "Le modèle est requis";
     }
 
+    if (!color) {
+      errors.color = "La couleur est requise";
+    }
+
     if (!energyType || !["ELECTRIC", "HYBRID", "GASOLINE", "DIESEL"].includes(energyType)) {
       errors.energyType = "Le type d'énergie est invalide";
     }
 
-    if (!seats || seats < 1 || seats > 8) {
+    if (!Number.isInteger(seats) || seats < 1 || seats > 8) {
       errors.seats = "Le nombre de places doit être entre 1 et 8";
     }
 
@@ -60,10 +83,26 @@ export async function POST(request: NextRequest) {
       return validationErrorResponse(errors);
     }
 
+    // Store plates in one format so the unique constraint catches duplicates
+    const normalizedPlate = licensePlate.replace(
+      /^([A-Z]{2})-?(\d{3})-?([A-Z]{2})$/,
+      "$1-$2-$3"
+    );
+
+    const existing = await prisma.vehicle.findUnique({
+      where: { licensePlate: normalizedPlate },
+    });
+    if (existing) {
+      return validationErrorResponse({ licensePlate: "Cette plaque est déjà enregistrée" });
+    }
+
     const vehicle = await prisma.vehicle.create({
       data: {
+        licensePlate: normalizedPlate,
+        firstRegistrationDate,
         brand,
         model,
+        color,
         energyType,
         seats,
         userId: user.userId,

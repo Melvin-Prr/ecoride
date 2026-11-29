@@ -21,9 +21,11 @@ import {
   UserCog,
 } from "lucide-react";
 import Link from "next/link";
+import DriverSettings from "@/components/DriverSettings";
+import { ROLE_LABELS, canDrive } from "@/lib/roles";
 
 export default function ProfilePage() {
-  const { user, token, loading: authLoading } = useAuth();
+  const { user, token, loading: authLoading, refreshUser } = useAuth();
   const router = useRouter();
   const [profileData, setProfileData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -232,7 +234,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex items-center gap-3 text-gray-600">
                   <UserCog className="h-5 w-5" />
-                  <span className="text-sm capitalize">{user.role.toLowerCase()}</span>
+                  <span className="text-sm">{ROLE_LABELS[user.role] ?? user.role}</span>
                 </div>
                 <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg">
                   <div className="flex items-center gap-2">
@@ -252,11 +254,11 @@ export default function ProfilePage() {
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-600">Réservations</span>
-                  <span className="font-semibold">{profileData.bookingsCount}</span>
+                  <span className="font-semibold">{profileData.bookings.length}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-600">Trajets proposés</span>
-                  <span className="font-semibold">{profileData.carpoolsCount}</span>
+                  <span className="font-semibold">{profileData.carpools.length}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-600">Avis reçus</span>
@@ -277,18 +279,23 @@ export default function ProfilePage() {
                     Chercher un trajet
                   </Link>
                 </Button>
-                <Button asChild variant="outline" className="w-full">
-                  <Link href="/create-carpool">
-                    <Car className="h-4 w-4 mr-2" />
-                    Proposer un trajet
-                  </Link>
-                </Button>
+                {canDrive(user.role) && (
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href="/create-carpool">
+                      <Car className="h-4 w-4 mr-2" />
+                      Proposer un trajet
+                    </Link>
+                  </Button>
+                )}
               </CardContent>
             </Card>
           </div>
 
           {/* Main Content - History */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Role, vehicles and preferences (US8) */}
+            {token && <DriverSettings token={token} role={user.role} onRoleChange={refreshUser} />}
+
             {/* Tabs */}
             <Card>
               <CardHeader>
