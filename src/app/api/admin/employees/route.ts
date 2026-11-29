@@ -47,8 +47,11 @@ export async function POST(req: NextRequest) {
 
     if (!password) {
       errors.password = "Le mot de passe est requis";
-    } else if (!validatePasswordStrength(password)) {
-      errors.password = "Le mot de passe doit contenir au moins 8 caractères, une majuscule, un chiffre et un caractère spécial";
+    } else {
+      const passwordCheck = validatePasswordStrength(password);
+      if (!passwordCheck.valid) {
+        errors.password = passwordCheck.message ?? "Le mot de passe n'est pas assez sécurisé";
+      }
     }
 
     if (Object.keys(errors).length > 0) {
