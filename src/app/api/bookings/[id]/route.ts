@@ -51,6 +51,11 @@ export async function DELETE(
       return errorResponse("Cette réservation est déjà annulée");
     }
 
+    // A trip that has started or ended can no longer be cancelled
+    if (booking.carpool.status !== "PENDING") {
+      return errorResponse("Ce trajet a déjà commencé, la réservation ne peut plus être annulée");
+    }
+
     // Calculate refund amount
     const refundAmount = booking.carpool.platformPrice * booking.seats;
 
