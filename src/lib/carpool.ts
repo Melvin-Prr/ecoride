@@ -12,3 +12,20 @@ export function getDepartureDateTime(carpool: { departureDate: Date; departureTi
   }
   return departure;
 }
+
+/**
+ * Trip duration in minutes from "HH:MM" departure and arrival times.
+ * An arrival earlier than the departure means the trip ends the next day.
+ */
+export function getTripDurationMinutes(departureTime: string, arrivalTime: string): number | null {
+  const toMinutes = (time: string) => {
+    const [hours, minutes] = time.split(":").map(Number);
+    return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : null;
+  };
+  const start = toMinutes(departureTime);
+  const end = toMinutes(arrivalTime);
+  if (start === null || end === null) {
+    return null;
+  }
+  return end >= start ? end - start : end + 24 * 60 - start;
+}

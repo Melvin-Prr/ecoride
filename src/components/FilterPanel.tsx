@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,6 +7,7 @@ import { Slider } from "@/components/ui/slider";
 import { Leaf, Euro, Clock, Star } from "lucide-react";
 
 interface FilterPanelProps {
+  filters: CarpoolFilters;
   onFilterChange: (filters: CarpoolFilters) => void;
 }
 
@@ -18,22 +18,21 @@ export interface CarpoolFilters {
   minRating: number;
 }
 
-export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
-  const [filters, setFilters] = useState<CarpoolFilters>({
-    ecoOnly: false,
-    maxPrice: 100,
-    maxDuration: 480, // 8 hours in minutes
-    minRating: 0,
-  });
+export const DEFAULT_FILTERS: CarpoolFilters = {
+  ecoOnly: false,
+  maxPrice: 100,
+  maxDuration: 720, // 12 hours in minutes
+  minRating: 0,
+};
 
+/** US4: filters applied to the search results (eco, price, duration, driver rating). */
+export default function FilterPanel({ filters, onFilterChange }: FilterPanelProps) {
   const updateFilter = (key: keyof CarpoolFilters, value: number | boolean) => {
-    const newFilters = { ...filters, [key]: value };
-    setFilters(newFilters);
-    onFilterChange(newFilters);
+    onFilterChange({ ...filters, [key]: value });
   };
 
   return (
-    <Card className="sticky top-24">
+    <Card className="lg:sticky lg:top-24">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <span>Filtres</span>
@@ -57,7 +56,7 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
             </Label>
           </div>
           <p className="text-xs text-gray-500 ml-6">
-            Afficher seulement les véhicules électriques ou hybrides
+            Afficher seulement les voyages écologiques (véhicule électrique)
           </p>
         </div>
 
@@ -101,13 +100,13 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
             value={[filters.maxDuration]}
             onValueChange={(value: number[]) => updateFilter("maxDuration", value[0])}
             min={60}
-            max={480}
+            max={720}
             step={30}
             className="w-full"
           />
           <div className="flex justify-between text-xs text-gray-500">
             <span>1h</span>
-            <span>8h</span>
+            <span>12h</span>
           </div>
         </div>
 
@@ -137,7 +136,7 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
         </div>
 
         {/* Applied Filters Summary */}
-        {(filters.ecoOnly || filters.maxPrice < 100 || filters.maxDuration < 480 || filters.minRating > 0) && (
+        {(filters.ecoOnly || filters.maxPrice < 100 || filters.maxDuration < DEFAULT_FILTERS.maxDuration || filters.minRating > 0) && (
           <div className="pt-4 border-t border-gray-200">
             <p className="text-xs font-medium text-gray-700 mb-2">Filtres actifs :</p>
             <div className="space-y-1 text-xs text-gray-600">
@@ -153,7 +152,7 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
                   <span>Max {filters.maxPrice} crédits</span>
                 </div>
               )}
-              {filters.maxDuration < 480 && (
+              {filters.maxDuration < DEFAULT_FILTERS.maxDuration && (
                 <div className="flex items-center gap-1">
                   <Clock className="h-3 w-3 text-primary" />
                   <span>Max {Math.floor(filters.maxDuration / 60)}h</span>

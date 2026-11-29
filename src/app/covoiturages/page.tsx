@@ -1,19 +1,55 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import CarpoolCard from "@/components/CarpoolCard";
+import FilterPanel, { CarpoolFilters, DEFAULT_FILTERS } from "@/components/FilterPanel";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, AlertCircle } from "lucide-react";
+
+interface CarpoolResult {
+  id: string;
+  departure: string;
+  destination: string;
+  departureDate: string;
+  departureTime: string;
+  arrivalTime: string;
+  availableSeats: number;
+  platformPrice: number;
+  durationMinutes: number | null;
+  driver: { pseudo: string; rating?: number };
+  vehicle: { energyType: string };
+}
+
+/** US4: keep only the trips that match every active filter. */
+function applyFilters(carpools: CarpoolResult[], filters: CarpoolFilters): CarpoolResult[] {
+  return carpools.filter((carpool) => {
+    if (filters.ecoOnly && carpool.vehicle.energyType !== "ELECTRIC") {
+      return false;
+    }
+    if (carpool.platformPrice > filters.maxPrice) {
+      return false;
+    }
+    if (carpool.durationMinutes !== null && carpool.durationMinutes > filters.maxDuration) {
+      return false;
+    }
+    if (filters.minRating > 0 && (carpool.driver.rating ?? 0) < filters.minRating) {
+      return false;
+    }
+    return true;
+  });
+}
 
 function CarpoolsContent() {
   const searchParams = useSearchParams();
   const [departure, setDeparture] = useState(searchParams.get("from") || "");
   const [destination, setDestination] = useState(searchParams.get("to") || "");
   const [date, setDate] = useState(searchParams.get("date") || "");
-  const [carpools, setCarpools] = useState<any[]>([]);
+  const [carpools, setCarpools] = useState<CarpoolResult[]>([]);
+  const [filters, setFilters] = useState<CarpoolFilters>(DEFAULT_FILTERS);
+  const filteredCarpools = useMemo(() => applyFilters(carpools, filters), [carpools, filters]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [suggestedDate, setSuggestedDate] = useState<string | null>(null);
@@ -148,50 +184,78 @@ function CarpoolsContent() {
 
         {/* Results */}
         {searched && (
-          <div>
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">
-                {carpools.length > 0
-                  ? `${carpools.length} ${carpools.length > 1 ? "covoiturages trouvés" : "covoiturage trouvé"}`
-                  : "Aucun covoiturage trouvé"}
-              </h2>
-            </div>
-
-            {carpools.length > 0 ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {carpools.map((carpool) => (
-                  <CarpoolCard key={carpool.id} {...carpool} />
-                ))}
-              </div>
-            ) : (
-              <Card className="border-orange-200 bg-orange-50">
-                <CardContent className="pt-6">
-                  <div className="flex items-start gap-4">
-                    <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
-                    <div>
-                      <h3 className="font-semibold text-gray-900 mb-2">
-                        Aucun covoiturage disponible pour cette recherche
-                      </h3>
-                      <p className="text-gray-600 mb-4">
-                        Nous n&apos;avons trouvé aucun trajet correspondant à vos critères pour cette
-                        date.
-                      </p>
-                      {suggestedDate && (
-                        <p className="text-sm text-gray-700">
-                          <strong>Suggestion :</strong> Essayez une autre date, par exemple le{" "}
-                          {new Date(suggestedDate).toLocaleDateString("fr-FR", {
-                            weekday: "long",
-                            day: "numeric",
-                            month: "long",
-                          })}
-                          .
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+          <div className="grid lg:grid-cols-4 gap-6">
+            {carpools.length > 0 && (
+              <aside className="lg:col-span-1">
+                <FilterPanel filters={filters} onFilterChange={setFilters} />
+              </aside>
             )}
+
+            <div className={carpools.length > 0 ? "lg:col-span-3" : "lg:col-span-4"}>
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  {filteredCarpools.length > 0
+                    ? `${filteredCarpools.length} ${filteredCarpools.length > 1 ? "covoiturages trouvés" : "covoiturage trouvé"}`
+                    : "Aucun covoiturage trouvé"}
+                </h2>
+                {carpools.length > filteredCarpools.length && (
+                  <p className="text-sm text-gray-600">
+                    {carpools.length - filteredCarpools.length} trajet
+                    {carpools.length - filteredCarpools.length > 1 ? "s masqués" : " masqué"} par les filtres
+                  </p>
+                )}
+              </div>
+
+              {filteredCarpools.length > 0 ? (
+                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {filteredCarpools.map((carpool) => (
+                    <CarpoolCard key={carpool.id} {...carpool} />
+                  ))}
+                </div>
+              ) : carpools.length > 0 ? (
+                <Card className="border-orange-200 bg-orange-50">
+                  <CardContent className="pt-6">
+                    <div className="flex items-start gap-4">
+                      <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
+                      <div>
+                        <h3 className="font-semibold text-gray-900 mb-2">Aucun trajet ne correspond à vos filtres</h3>
+                        <Button variant="outline" size="sm" onClick={() => setFilters(DEFAULT_FILTERS)}>
+                          Réinitialiser les filtres
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card className="border-orange-200 bg-orange-50">
+                  <CardContent className="pt-6">
+                    <div className="flex items-start gap-4">
+                      <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
+                      <div>
+                        <h3 className="font-semibold text-gray-900 mb-2">
+                          Aucun covoiturage disponible pour cette recherche
+                        </h3>
+                        <p className="text-gray-600 mb-4">
+                          Nous n&apos;avons trouvé aucun trajet correspondant à vos critères pour cette
+                          date.
+                        </p>
+                        {suggestedDate && (
+                          <p className="text-sm text-gray-700">
+                            <strong>Suggestion :</strong> Essayez une autre date, par exemple le{" "}
+                            {new Date(suggestedDate).toLocaleDateString("fr-FR", {
+                              weekday: "long",
+                              day: "numeric",
+                              month: "long",
+                            })}
+                            .
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </div>
         )}
 

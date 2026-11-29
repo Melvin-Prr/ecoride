@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/api-response";
+import { getTripDurationMinutes } from "@/lib/carpool";
 
 export async function GET(request: NextRequest) {
   try {
@@ -103,6 +104,7 @@ export async function GET(request: NextRequest) {
         vehicle: {
           energyType: carpool.vehicle.energyType,
         },
+        durationMinutes: getTripDurationMinutes(carpool.departureTime, carpool.arrivalTime),
       };
     });
 
