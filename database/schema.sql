@@ -10,7 +10,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- ENUMS
 -- ============================================
 
-CREATE TYPE "UserRole" AS ENUM ('PASSENGER', 'DRIVER', 'EMPLOYEE', 'ADMIN');
+CREATE TYPE "UserRole" AS ENUM ('PASSENGER', 'DRIVER', 'PASSENGER_DRIVER', 'EMPLOYEE', 'ADMIN');
 CREATE TYPE "CarpoolStatus" AS ENUM ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED');
 CREATE TYPE "BookingStatus" AS ENUM ('PENDING', 'CONFIRMED', 'CANCELLED');
 CREATE TYPE "VehicleEnergyType" AS ENUM ('ELECTRIC', 'HYBRID', 'GASOLINE', 'DIESEL');
@@ -36,8 +36,11 @@ CREATE TABLE "users" (
 -- Vehicles table
 CREATE TABLE "vehicles" (
     "id" TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    "licensePlate" TEXT NOT NULL UNIQUE,
+    "firstRegistrationDate" TIMESTAMP(3) NOT NULL,
     "brand" TEXT NOT NULL,
     "model" TEXT NOT NULL,
+    "color" TEXT NOT NULL,
     "energyType" "VehicleEnergyType" NOT NULL,
     "seats" INTEGER NOT NULL,
     "userId" TEXT NOT NULL,
@@ -101,6 +104,7 @@ CREATE TABLE "preferences" (
     "petsAllowed" BOOLEAN NOT NULL DEFAULT false,
     "musicAllowed" BOOLEAN NOT NULL DEFAULT true,
     "talkingAllowed" BOOLEAN NOT NULL DEFAULT true,
+    "customPreferences" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
     "userId" TEXT NOT NULL UNIQUE,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

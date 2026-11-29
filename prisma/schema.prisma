@@ -16,6 +16,7 @@ datasource db {
 enum UserRole {
   PASSENGER
   DRIVER
+  PASSENGER_DRIVER
   EMPLOYEE
   ADMIN
 }
@@ -74,8 +75,11 @@ model User {
 
 model Vehicle {
   id            String            @id @default(cuid())
+  licensePlate  String            @unique
+  firstRegistrationDate DateTime
   brand         String
   model         String
+  color         String
   energyType    VehicleEnergyType
   seats         Int
   userId        String
@@ -153,6 +157,7 @@ model Preference {
   petsAllowed   Boolean  @default(false)
   musicAllowed  Boolean  @default(true)
   talkingAllowed Boolean @default(true)
+  customPreferences String[] @default([])
   userId        String   @unique
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
