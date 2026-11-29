@@ -1,33 +1,32 @@
-import { MongoClient } from 'mongodb';
-
-if (!process.env.MONGODB_URI) {
-  throw new Error('Please add your MONGODB_URI to .env.local');
-}
-
-const uri = process.env.MONGODB_URI;
-const options = {};
-
-let client: MongoClient;
-let clientPromise: Promise<MongoClient>;
+import { MongoClient } from "mongodb";
 
 declare global {
   var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-if (process.env.NODE_ENV === 'development') {
-  // In development mode, use a global variable so that the value
-  // is preserved across module reloads caused by HMR (Hot Module Replacement).
-  if (!global._mongoClientPromise) {
-    client = new MongoClient(uri, options);
-    global._mongoClientPromise = client.connect();
+/**
+ * Return a shared, connected MongoClient.
+ *
+ * The connection is opened on first use rather than when the module is imported,
+ * so `next build` works without MONGODB_URI and a missing variable only affects
+ * the features that use MongoDB (logs and notifications).
+ * The promise is cached on globalThis so that dev hot reloads and warm serverless
+ * invocations reuse the same connection.
+ */
+export function getMongoClient(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    return Promise.reject(new Error("MONGODB_URI is not set. Add it to your environment variables."));
   }
-  clientPromise = global._mongoClientPromise;
-} else {
-  // In production mode, it's best to not use a global variable.
-  client = new MongoClient(uri, options);
-  clientPromise = client.connect();
-}
 
-// Export a module-scoped MongoClient promise. By doing this in a
-// separate module, the client can be shared across functions.
-export default clientPromise;
+  if (!globalThis._mongoClientPromise) {
+    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
+    globalThis._mongoClientPromise = client.connect().catch((error) => {
+      // Do not cache a failed connection: retry on the next call.
+      globalThis._mongoClientPromise = undefined;
+      throw error;
+    });
+  }
+
+  return globalThis._mongoClientPromise;
+}

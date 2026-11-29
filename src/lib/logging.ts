@@ -1,4 +1,4 @@
-import clientPromise from "./mongodb";
+import { getMongoClient } from "./mongodb";
 import { ObjectId } from "mongodb";
 
 export interface LogEntry {
@@ -29,7 +29,7 @@ export interface Notification {
  */
 export async function createLog(log: LogEntry): Promise<void> {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const logsCollection = db.collection("logs");
 
@@ -54,7 +54,7 @@ export async function getLogs(filters: {
   limit?: number;
 }): Promise<LogEntry[]> {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const logsCollection = db.collection<LogEntry>("logs");
 
@@ -96,7 +96,7 @@ export async function getLogs(filters: {
  */
 export async function createNotification(notification: Omit<Notification, "read" | "createdAt">): Promise<void> {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const notificationsCollection = db.collection("notifications");
 
@@ -118,7 +118,7 @@ export async function getNotifications(
   options?: { unreadOnly?: boolean; limit?: number }
 ): Promise<Notification[]> {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const notificationsCollection = db.collection<Notification>("notifications");
 
@@ -146,7 +146,7 @@ export async function getNotifications(
  */
 export async function markNotificationAsRead(notificationId: string): Promise<void> {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const notificationsCollection = db.collection("notifications");
 
@@ -164,7 +164,7 @@ export async function markNotificationAsRead(notificationId: string): Promise<vo
  */
 export async function markAllNotificationsAsRead(userId: string): Promise<void> {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const notificationsCollection = db.collection("notifications");
 
@@ -182,7 +182,7 @@ export async function markAllNotificationsAsRead(userId: string): Promise<void> 
  */
 export async function deleteOldLogs(daysToKeep: number = 90): Promise<number> {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const logsCollection = db.collection("logs");
 
@@ -205,7 +205,7 @@ export async function deleteOldLogs(daysToKeep: number = 90): Promise<number> {
  */
 export async function getLogStatistics(startDate?: Date, endDate?: Date) {
   try {
-    const client = await clientPromise;
+    const client = await getMongoClient();
     const db = client.db("ecoride");
     const logsCollection = db.collection("logs");
 
