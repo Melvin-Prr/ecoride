@@ -90,7 +90,8 @@ export async function POST(req: NextRequest) {
     });
 
     // Remove password from response
-    const { password: _, ...employeeWithoutPassword } = employee;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- password is removed on purpose
+    const { password: _password, ...employeeWithoutPassword } = employee;
 
     return successResponse({
       employee: employeeWithoutPassword,

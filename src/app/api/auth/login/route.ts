@@ -60,7 +60,8 @@ export async function POST(request: NextRequest) {
     });
 
     // Return user data (without password)
-    const { password: _, ...userWithoutPassword } = user;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- password is removed on purpose
+    const { password: _password, ...userWithoutPassword } = user;
 
     // Log successful login
     createLog({

@@ -56,7 +56,7 @@ export async function DELETE(
     }
 
     // Cancel all bookings and refund passengers
-    const refunds = await prisma.$transaction(async (tx: any) => {
+    const refunds = await prisma.$transaction(async (tx) => {
       const refundResults = [];
 
       for (const booking of carpool.bookings) {

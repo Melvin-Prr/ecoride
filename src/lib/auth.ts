@@ -52,7 +52,7 @@ export function verifyToken(token: string): JWTPayload | null {
   const secret = getJwtSecret();
   try {
     return jwt.verify(token, secret) as JWTPayload;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

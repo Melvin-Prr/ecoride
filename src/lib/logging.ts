@@ -1,5 +1,5 @@
 import { getMongoClient } from "./mongodb";
-import { ObjectId } from "mongodb";
+import { ObjectId, type Filter } from "mongodb";
 
 export interface LogEntry {
   timestamp: Date;
@@ -7,7 +7,7 @@ export interface LogEntry {
   userId?: string;
   userEmail?: string;
   userRole?: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
   ipAddress?: string;
   userAgent?: string;
   statusCode?: number;
@@ -19,7 +19,7 @@ export interface Notification {
   type: "booking" | "trip_start" | "trip_complete" | "trip_cancel" | "review" | "credits" | "admin";
   title: string;
   message: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   read: boolean;
   createdAt: Date;
 }
@@ -58,7 +58,8 @@ export async function getLogs(filters: {
     const db = client.db("ecoride");
     const logsCollection = db.collection<LogEntry>("logs");
 
-    const query: any = {};
+    const query: Filter<LogEntry> = {};
+    const timestamp: { $gte?: Date; $lte?: Date } = {};
     
     if (filters.userId) {
       query.userId = filters.userId;
@@ -68,14 +69,14 @@ export async function getLogs(filters: {
       query.action = filters.action;
     }
     
+    if (filters.startDate) {
+      timestamp.$gte = filters.startDate;
+    }
+    if (filters.endDate) {
+      timestamp.$lte = filters.endDate;
+    }
     if (filters.startDate || filters.endDate) {
-      query.timestamp = {};
-      if (filters.startDate) {
-        query.timestamp.$gte = filters.startDate;
-      }
-      if (filters.endDate) {
-        query.timestamp.$lte = filters.endDate;
-      }
+      query.timestamp = timestamp;
     }
 
     const logs = await logsCollection
@@ -122,7 +123,7 @@ export async function getNotifications(
     const db = client.db("ecoride");
     const notificationsCollection = db.collection<Notification>("notifications");
 
-    const query: any = { userId };
+    const query: Filter<Notification> = { userId };
     
     if (options?.unreadOnly) {
       query.read = false;
@@ -209,7 +210,7 @@ export async function getLogStatistics(startDate?: Date, endDate?: Date) {
     const db = client.db("ecoride");
     const logsCollection = db.collection("logs");
 
-    const matchStage: any = {};
+    const matchStage: { timestamp?: { $gte?: Date; $lte?: Date } } = {};
     
     if (startDate || endDate) {
       matchStage.timestamp = {};

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,23 +48,8 @@ export default function CreateCarpoolPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login");
-      return;
-    }
 
-    if (user && token) {
-      if (!canDrive(user.role)) {
-        alert("Seuls les chauffeurs peuvent créer des trajets. Choisissez le rôle chauffeur dans votre profil.");
-        router.push("/profile");
-        return;
-      }
-      fetchVehicles();
-    }
-  }, [user, token, authLoading, router]);
-
-  const fetchVehicles = async () => {
+  const fetchVehicles = useCallback(async () => {
     try {
       const response = await fetch("/api/users/vehicles", {
         headers: {
@@ -87,7 +72,23 @@ export default function CreateCarpoolPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login");
+      return;
+    }
+
+    if (user && token) {
+      if (!canDrive(user.role)) {
+        alert("Seuls les chauffeurs peuvent créer des trajets. Choisissez le rôle chauffeur dans votre profil.");
+        router.push("/profile");
+        return;
+      }
+      fetchVehicles();
+    }
+  }, [user, token, authLoading, router, fetchVehicles]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

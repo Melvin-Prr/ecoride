@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   User,
@@ -16,35 +14,57 @@ import {
   MapPin,
   Clock,
   Users,
-  Star,
   ArrowRight,
   UserCog,
 } from "lucide-react";
 import Link from "next/link";
 import DriverSettings from "@/components/DriverSettings";
-import TripFeedback from "@/components/TripFeedback";
+import TripFeedback, { FeedbackBooking } from "@/components/TripFeedback";
 import { ROLE_LABELS, canDrive } from "@/lib/roles";
+
+type CarpoolStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+
+interface ProfileBooking extends FeedbackBooking {
+  seats: number;
+  status: "PENDING" | "CONFIRMED" | "CANCELLED";
+  carpool: {
+    id: string;
+    departure: string;
+    destination: string;
+    departureDate: string;
+    departureTime: string;
+    platformPrice: number;
+    status: CarpoolStatus;
+    driver: { pseudo: string };
+  };
+}
+
+interface ProfileCarpool {
+  id: string;
+  departure: string;
+  destination: string;
+  departureDate: string;
+  departureTime: string;
+  availableSeats: number;
+  platformPrice: number;
+  status: CarpoolStatus;
+}
+
+interface ProfileData {
+  bookings: ProfileBooking[];
+  carpools: ProfileCarpool[];
+  reviewsCount: number;
+}
 
 export default function ProfilePage() {
   const { user, token, loading: authLoading, refreshUser } = useAuth();
   const router = useRouter();
-  const [profileData, setProfileData] = useState<any>(null);
+  const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"bookings" | "carpools">("bookings");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login");
-      return;
-    }
-
-    if (user && token) {
-      fetchProfileData();
-    }
-  }, [user, token, authLoading, router]);
-
-  const fetchProfileData = async () => {
+  const fetchProfileData = useCallback(async () => {
     try {
       const response = await fetch("/api/users/profile", {
         headers: {
@@ -64,7 +84,18 @@ export default function ProfilePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login");
+      return;
+    }
+
+    if (user && token) {
+      fetchProfileData();
+    }
+  }, [user, token, authLoading, router, fetchProfileData]);
 
   const handleCancelBooking = async (bookingId: string) => {
     if (!confirm("Êtes-vous sûr de vouloir annuler cette réservation ? Vos crédits seront remboursés.")) {
@@ -333,7 +364,7 @@ export default function ProfilePage() {
                 {activeTab === "bookings" ? (
                   <div className="space-y-4">
                     {profileData.bookings.length > 0 ? (
-                      profileData.bookings.map((booking: any) => (
+                      profileData.bookings.map((booking) => (
                         <Card key={booking.id} className="border-l-4 border-l-primary">
                           <CardContent className="pt-6">
                             <div className="flex items-start justify-between mb-4">
@@ -423,7 +454,7 @@ export default function ProfilePage() {
                 ) : (
                   <div className="space-y-4">
                     {profileData.carpools.length > 0 ? (
-                      profileData.carpools.map((carpool: any) => (
+                      profileData.carpools.map((carpool) => (
                         <Card key={carpool.id} className="border-l-4 border-l-blue-600">
                           <CardContent className="pt-6">
                             <div className="flex items-start justify-between mb-4">

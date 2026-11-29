@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { getTripDurationMinutes } from "@/lib/carpool";
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
     const date = searchParams.get("date");
 
     // Build where clause
-    const where: any = {
+    const where: Prisma.CarpoolWhereInput = {
       status: "PENDING",
       availableSeats: {
         gt: 0,

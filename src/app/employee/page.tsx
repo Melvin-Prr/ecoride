@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,25 +62,8 @@ export default function EmployeePage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login");
-      return;
-    }
 
-    if (user && user.role !== "EMPLOYEE" && user.role !== "ADMIN") {
-      alert("Accès refusé. Espace réservé aux employés.");
-      router.push("/");
-      return;
-    }
-
-    if (user && token) {
-      fetchPendingReviews();
-      fetchIncidents();
-    }
-  }, [user, token, authLoading, router]);
-
-  const fetchPendingReviews = async () => {
+  const fetchPendingReviews = useCallback(async () => {
     try {
       const response = await fetch("/api/reviews/pending", {
         headers: {
@@ -100,9 +83,9 @@ export default function EmployeePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
-  const fetchIncidents = async () => {
+  const fetchIncidents = useCallback(async () => {
     try {
       const response = await fetch("/api/incidents", {
         headers: { Authorization: `Bearer ${token}` },
@@ -116,7 +99,25 @@ export default function EmployeePage() {
     } catch (error) {
       console.error("Error fetching incidents:", error);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login");
+      return;
+    }
+
+    if (user && user.role !== "EMPLOYEE" && user.role !== "ADMIN") {
+      alert("Accès refusé. Espace réservé aux employés.");
+      router.push("/");
+      return;
+    }
+
+    if (user && token) {
+      fetchPendingReviews();
+      fetchIncidents();
+    }
+  }, [user, token, authLoading, router, fetchPendingReviews, fetchIncidents]);
 
   const handleResolve = async (incidentId: string) => {
     const note = prompt("Comment le problème a-t-il été réglé avec le chauffeur ?");

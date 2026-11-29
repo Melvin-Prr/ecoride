@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -47,21 +47,8 @@ export default function AdminPage() {
   });
   const [employeeErrors, setEmployeeErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!user) {
-      router.push("/login");
-      return;
-    }
 
-    if (user.role !== "ADMIN") {
-      router.push("/");
-      return;
-    }
-
-    fetchAnalytics();
-  }, [user, router]);
-
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = useCallback(async () => {
     if (!token) return;
 
     try {
@@ -82,7 +69,21 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    if (user.role !== "ADMIN") {
+      router.push("/");
+      return;
+    }
+
+    fetchAnalytics();
+  }, [user, router, fetchAnalytics]);
 
   const handleCreateEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
