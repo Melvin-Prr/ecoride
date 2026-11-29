@@ -41,6 +41,14 @@ enum VehicleEnergyType {
   DIESEL
 }
 
+// Passenger feedback once the driver marks a trip as arrived (US11)
+enum TripValidation {
+  PENDING   // waiting for the passenger
+  VALIDATED // passenger confirmed the trip went well
+  REPORTED  // passenger reported a problem, an employee must handle it
+  RESOLVED  // an employee handled the reported problem
+}
+
 enum ReviewStatus {
   PENDING
   APPROVED
@@ -113,6 +121,7 @@ model Carpool {
   driver            User           @relation("DriverCarpools", fields: [driverId], references: [id], onDelete: Cascade)
   vehicle           Vehicle        @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   bookings          Booking[]
+  reviews           Review[]
 
   @@map("carpools")
 }
@@ -124,12 +133,17 @@ model Booking {
   seats         Int           @default(1)
   status        BookingStatus @default(PENDING)
   confirmed     Boolean       @default(false)
+  validation    TripValidation?
+  reportComment String?
+  resolutionNote String?
+  driverPaid    Boolean       @default(false)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
   // Relations
   carpool       Carpool       @relation(fields: [carpoolId], references: [id], onDelete: Cascade)
   passenger     User          @relation(fields: [passengerId], references: [id], onDelete: Cascade)
+  review        Review?
 
   @@map("bookings")
 }
@@ -141,10 +155,14 @@ model Review {
   status        ReviewStatus @default(PENDING)
   authorId      String
   recipientId   String
+  carpoolId     String?
+  bookingId     String?      @unique
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
   // Relations
+  carpool       Carpool?     @relation(fields: [carpoolId], references: [id], onDelete: Cascade)
+  booking       Booking?     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   author        User         @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
   recipient     User         @relation("ReviewRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
 

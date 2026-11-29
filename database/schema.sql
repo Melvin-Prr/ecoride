@@ -15,6 +15,7 @@ CREATE TYPE "CarpoolStatus" AS ENUM ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'CAN
 CREATE TYPE "BookingStatus" AS ENUM ('PENDING', 'CONFIRMED', 'CANCELLED');
 CREATE TYPE "VehicleEnergyType" AS ENUM ('ELECTRIC', 'HYBRID', 'GASOLINE', 'DIESEL');
 CREATE TYPE "ReviewStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
+CREATE TYPE "TripValidation" AS ENUM ('PENDING', 'VALIDATED', 'REPORTED', 'RESOLVED');
 
 -- ============================================
 -- TABLES
@@ -77,6 +78,10 @@ CREATE TABLE "bookings" (
     "seats" INTEGER NOT NULL DEFAULT 1,
     "status" "BookingStatus" NOT NULL DEFAULT 'PENDING',
     "confirmed" BOOLEAN NOT NULL DEFAULT false,
+    "validation" "TripValidation",
+    "reportComment" TEXT,
+    "resolutionNote" TEXT,
+    "driverPaid" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "bookings_carpoolId_fkey" FOREIGN KEY ("carpoolId") REFERENCES "carpools"("id") ON DELETE CASCADE ON UPDATE CASCADE,
@@ -91,8 +96,12 @@ CREATE TABLE "reviews" (
     "status" "ReviewStatus" NOT NULL DEFAULT 'PENDING',
     "authorId" TEXT NOT NULL,
     "recipientId" TEXT NOT NULL,
+    "carpoolId" TEXT,
+    "bookingId" TEXT UNIQUE,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "reviews_carpoolId_fkey" FOREIGN KEY ("carpoolId") REFERENCES "carpools"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "reviews_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "bookings"("id") ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT "reviews_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT "reviews_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
