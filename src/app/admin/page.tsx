@@ -33,7 +33,7 @@ interface Analytics {
 }
 
 export default function AdminPage() {
-  const { user, token } = useAuth();
+  const { user, token, loading: authLoading } = useAuth();
   const router = useRouter();
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -72,6 +72,11 @@ export default function AdminPage() {
   }, [token]);
 
   useEffect(() => {
+    // Wait for the session to load before deciding where to send the user
+    if (authLoading) {
+      return;
+    }
+
     if (!user) {
       router.push("/login");
       return;
@@ -83,7 +88,7 @@ export default function AdminPage() {
     }
 
     fetchAnalytics();
-  }, [user, router, fetchAnalytics]);
+  }, [user, authLoading, router, fetchAnalytics]);
 
   const handleCreateEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
