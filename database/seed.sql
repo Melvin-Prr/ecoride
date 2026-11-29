@@ -94,23 +94,26 @@ VALUES
 ('booking-003', 'carpool-004', 'passenger-003', 1, 'CONFIRMED', false);
 
 -- Past bookings (completed trips)
-INSERT INTO "bookings" ("id", "carpoolId", "passengerId", "seats", "status", "confirmed")
+-- booking-004: waiting for the passenger to confirm the trip went well
+-- booking-005: confirmed by the passenger, driver paid
+-- booking-006: reported by the passenger, waiting for an employee
+INSERT INTO "bookings" ("id", "carpoolId", "passengerId", "seats", "status", "confirmed", "validation", "driverPaid", "reportComment")
 VALUES 
-('booking-004', 'carpool-008', 'passenger-001', 1, 'CONFIRMED', true),
-('booking-005', 'carpool-008', 'passenger-002', 2, 'CONFIRMED', true),
-('booking-006', 'carpool-009', 'passenger-003', 1, 'CONFIRMED', true);
+('booking-004', 'carpool-008', 'passenger-001', 1, 'CONFIRMED', false, 'PENDING', false, NULL),
+('booking-005', 'carpool-008', 'passenger-002', 2, 'CONFIRMED', true, 'VALIDATED', true, NULL),
+('booking-006', 'carpool-009', 'passenger-003', 1, 'CONFIRMED', false, 'REPORTED', false, 'Le chauffeur est arrivé avec 45 minutes de retard et a changé le point de dépose sans prévenir.');
 
 -- ============================================
 -- REVIEWS
 -- ============================================
 
 -- Approved reviews
-INSERT INTO "reviews" ("id", "rating", "comment", "status", "authorId", "recipientId")
+INSERT INTO "reviews" ("id", "rating", "comment", "status", "authorId", "recipientId", "carpoolId", "bookingId")
 VALUES 
-('review-001', 5, 'Excellent conducteur, très ponctuel et véhicule propre !', 'APPROVED', 'passenger-001', 'driver-001'),
-('review-002', 4, 'Bon trajet, musique un peu forte mais agréable.', 'APPROVED', 'passenger-002', 'driver-001'),
-('review-003', 5, 'Super expérience, très écologique avec la voiture électrique !', 'APPROVED', 'passenger-003', 'driver-002'),
-('review-004', 4, 'Bonne conduite, respect des horaires.', 'APPROVED', 'passenger-001', 'driver-002');
+('review-001', 5, 'Excellent conducteur, très ponctuel et véhicule propre !', 'APPROVED', 'passenger-001', 'driver-001', NULL, NULL),
+('review-002', 4, 'Bon trajet, musique un peu forte mais agréable.', 'APPROVED', 'passenger-002', 'driver-001', 'carpool-008', 'booking-005'),
+('review-003', 5, 'Super expérience, très écologique avec la voiture électrique !', 'APPROVED', 'passenger-003', 'driver-002', NULL, NULL),
+('review-004', 4, 'Bonne conduite, respect des horaires.', 'APPROVED', 'passenger-001', 'driver-002', NULL, NULL);
 
 -- Pending reviews (waiting for employee validation)
 INSERT INTO "reviews" ("id", "rating", "comment", "status", "authorId", "recipientId")

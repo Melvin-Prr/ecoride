@@ -95,17 +95,27 @@ async function main() {
       { carpoolId: parisLyon.id, passengerId: passenger1.id, seats: 1, status: 'CONFIRMED' },
       { carpoolId: parisLyon2.id, passengerId: passenger2.id, seats: 1, status: 'CONFIRMED' },
       { carpoolId: parisMarseille.id, passengerId: passenger3.id, seats: 1, status: 'CONFIRMED' },
-      { carpoolId: pastTrip1.id, passengerId: passenger1.id, seats: 1, status: 'CONFIRMED', confirmed: true },
-      { carpoolId: pastTrip1.id, passengerId: passenger2.id, seats: 2, status: 'CONFIRMED', confirmed: true },
-      { carpoolId: pastTrip2.id, passengerId: passenger3.id, seats: 1, status: 'CONFIRMED', confirmed: true },
+      // Waiting for the passenger to confirm the trip went well (US11 demo)
+      { carpoolId: pastTrip1.id, passengerId: passenger1.id, seats: 1, status: 'CONFIRMED', validation: 'PENDING' },
+      // Confirmed by the passenger, driver already paid
+      { carpoolId: pastTrip1.id, passengerId: passenger2.id, seats: 2, status: 'CONFIRMED', confirmed: true, validation: 'VALIDATED', driverPaid: true },
+      // Reported by the passenger, waiting for an employee (US12 demo)
+      {
+        carpoolId: pastTrip2.id, passengerId: passenger3.id, seats: 1, status: 'CONFIRMED', validation: 'REPORTED',
+        reportComment: "Le chauffeur est arrivé avec 45 minutes de retard et a changé le point de dépose sans prévenir.",
+      },
     ],
   });
-  console.log('✅ Bookings created: 6');
+  console.log('✅ Bookings created: 6 (1 trip to validate, 1 reported trip)');
+
+  const lucieBooking = await prisma.booking.findFirstOrThrow({
+    where: { carpoolId: pastTrip1.id, passengerId: passenger2.id },
+  });
 
   await prisma.review.createMany({
     data: [
       { rating: 5, comment: 'Excellent conducteur, très ponctuel et véhicule propre !', status: 'APPROVED', authorId: passenger1.id, recipientId: driver1.id },
-      { rating: 4, comment: 'Bon trajet, musique un peu forte mais agréable.', status: 'APPROVED', authorId: passenger2.id, recipientId: driver1.id },
+      { rating: 4, comment: 'Bon trajet, musique un peu forte mais agréable.', status: 'APPROVED', authorId: passenger2.id, recipientId: driver1.id, carpoolId: pastTrip1.id, bookingId: lucieBooking.id },
       { rating: 5, comment: 'Super expérience, très écologique !', status: 'APPROVED', authorId: passenger3.id, recipientId: driver2.id },
       { rating: 3, comment: 'Trajet correct mais retard de 15 minutes au départ.', status: 'PENDING', authorId: passenger2.id, recipientId: driver3.id },
       { rating: 2, comment: "Conduite un peu sportive, pas très à l'aise.", status: 'PENDING', authorId: passenger3.id, recipientId: driver3.id },
