@@ -108,17 +108,28 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    // If no results and date provided, suggest alternative date
+    // If no results for that date, suggest the date of the next available trip
     if (carpoolsWithRating.length === 0 && date) {
-      const alternativeDate = new Date(date);
-      alternativeDate.setDate(alternativeDate.getDate() + 1);
+      const dayAfter = new Date(date);
+      dayAfter.setDate(dayAfter.getDate() + 1);
+
+      const nextTrip = await prisma.carpool.findFirst({
+        where: {
+          ...where,
+          departureDate: { gte: dayAfter > startOfToday ? dayAfter : startOfToday },
+        },
+        orderBy: { departureDate: "asc" },
+        select: { departureDate: true },
+      });
 
       return successResponse({
         carpools: [],
-        suggestion: {
-          message: "Aucun covoiturage trouvé pour cette date",
-          alternativeDate: alternativeDate.toISOString().split("T")[0],
-        },
+        suggestion: nextTrip
+          ? {
+              message: "Aucun covoiturage trouvé pour cette date",
+              alternativeDate: nextTrip.departureDate.toISOString().split("T")[0],
+            }
+          : null,
       });
     }
 

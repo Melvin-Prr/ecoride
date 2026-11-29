@@ -54,33 +54,29 @@ function CarpoolsContent() {
   const [searched, setSearched] = useState(false);
   const [suggestedDate, setSuggestedDate] = useState<string | null>(null);
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  const runSearch = async (from: string, to: string, searchDate: string) => {
     setSearched(true);
     setSuggestedDate(null);
 
     // Validation
-    if (!departure || !destination || !date) {
+    if (!from || !to || !searchDate) {
       alert("Veuillez remplir tous les champs");
-      setLoading(false);
       return;
     }
 
+    setLoading(true);
+    setDate(searchDate);
+
     try {
-      const params = new URLSearchParams({
-        from: departure,
-        to: destination,
-        date: date,
-      });
+      const params = new URLSearchParams({ from, to, date: searchDate });
 
       const response = await fetch(`/api/carpools/search?${params}`);
       const data = await response.json();
 
       if (response.ok) {
         setCarpools(data.data.carpools);
-        if (data.data.suggestedDate) {
-          setSuggestedDate(data.data.suggestedDate);
+        if (data.data.suggestion?.alternativeDate) {
+          setSuggestedDate(data.data.suggestion.alternativeDate);
         }
       } else {
         console.error("Search error:", data.error);
@@ -94,12 +90,22 @@ function CarpoolsContent() {
     }
   };
 
-  // Auto-search if URL params are present
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    runSearch(departure, destination, date);
+  };
+
+  // Auto-search once if URL params are present
+  const initialFrom = searchParams.get("from");
+  const initialTo = searchParams.get("to");
+  const initialDate = searchParams.get("date");
+  const [autoSearched, setAutoSearched] = useState(false);
   useEffect(() => {
-    if (searchParams.get("from") && searchParams.get("to") && searchParams.get("date")) {
-      handleSearch({ preventDefault: () => {} } as React.FormEvent);
+    if (!autoSearched && initialFrom && initialTo && initialDate) {
+      setAutoSearched(true);
+      runSearch(initialFrom, initialTo, initialDate);
     }
-  }, []);
+  }, [autoSearched, initialFrom, initialTo, initialDate]);
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
@@ -240,15 +246,20 @@ function CarpoolsContent() {
                           date.
                         </p>
                         {suggestedDate && (
-                          <p className="text-sm text-gray-700">
-                            <strong>Suggestion :</strong> Essayez une autre date, par exemple le{" "}
-                            {new Date(suggestedDate).toLocaleDateString("fr-FR", {
-                              weekday: "long",
-                              day: "numeric",
-                              month: "long",
-                            })}
-                            .
-                          </p>
+                          <div className="space-y-3">
+                            <p className="text-sm text-gray-700">
+                              <strong>Suggestion :</strong> le prochain trajet disponible est le{" "}
+                              {new Date(suggestedDate).toLocaleDateString("fr-FR", {
+                                weekday: "long",
+                                day: "numeric",
+                                month: "long",
+                              })}
+                              .
+                            </p>
+                            <Button size="sm" onClick={() => runSearch(departure, destination, suggestedDate)}>
+                              Voir les trajets de cette date
+                            </Button>
+                          </div>
                         )}
                       </div>
                     </div>
