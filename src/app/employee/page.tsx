@@ -14,6 +14,7 @@ import {
   User,
   MessageSquare,
   Shield,
+  AlertTriangle,
 } from "lucide-react";
 
 interface PendingReview {
@@ -39,10 +40,25 @@ interface PendingReview {
   };
 }
 
+interface Incident {
+  id: string;
+  carpoolId: string;
+  comment: string | null;
+  reportedAt: string;
+  departure: string;
+  destination: string;
+  departureDate: string;
+  departureTime: string;
+  arrivalTime: string;
+  passenger: { pseudo: string; email: string };
+  driver: { pseudo: string; email: string };
+}
+
 export default function EmployeePage() {
   const { user, token, loading: authLoading } = useAuth();
   const router = useRouter();
   const [reviews, setReviews] = useState<PendingReview[]>([]);
+  const [incidents, setIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -60,6 +76,7 @@ export default function EmployeePage() {
 
     if (user && token) {
       fetchPendingReviews();
+      fetchIncidents();
     }
   }, [user, token, authLoading, router]);
 
@@ -82,6 +99,50 @@ export default function EmployeePage() {
       console.error("Error fetching reviews:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchIncidents = async () => {
+    try {
+      const response = await fetch("/api/incidents", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setIncidents(data.data.incidents);
+      } else {
+        console.error("Failed to load incidents:", data.error);
+      }
+    } catch (error) {
+      console.error("Error fetching incidents:", error);
+    }
+  };
+
+  const handleResolve = async (incidentId: string) => {
+    const note = prompt("Comment le problème a-t-il été réglé avec le chauffeur ?");
+    if (!note) {
+      return;
+    }
+
+    setActionLoading(incidentId);
+    try {
+      const response = await fetch(`/api/incidents/${incidentId}/resolve`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ note }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        alert(data.data.message);
+        setIncidents((prev) => prev.filter((i) => i.id !== incidentId));
+      } else {
+        alert(data.error || "Erreur lors de la clôture du signalement");
+      }
+    } catch (error) {
+      console.error("Error resolving incident:", error);
+      alert("Erreur lors de la clôture du signalement");
+    } finally {
+      setActionLoading(null);
     }
   };
 
@@ -168,7 +229,7 @@ export default function EmployeePage() {
             <Shield className="h-8 w-8 text-blue-600" />
             <h1 className="text-3xl font-bold text-gray-900">Espace Employé</h1>
           </div>
-          <p className="text-gray-600">Modération des avis utilisateurs</p>
+          <p className="text-gray-600">Modération des avis et suivi des trajets signalés</p>
         </div>
 
         {/* Stats */}
@@ -181,7 +242,86 @@ export default function EmployeePage() {
               <p className="text-3xl font-bold text-blue-600">{reviews.length}</p>
             </CardContent>
           </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Trajets signalés</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-red-600">{incidents.length}</p>
+            </CardContent>
+          </Card>
         </div>
+
+        {/* Reported trips (US12) */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+              Trajets qui se sont mal passés
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {incidents.length > 0 ? (
+              <div className="space-y-4">
+                {incidents.map((incident) => (
+                  <Card key={incident.id} className="border-l-4 border-l-red-600">
+                    <CardContent className="pt-6 space-y-4">
+                      <div className="flex items-start justify-between gap-4 flex-wrap">
+                        <div>
+                          <p className="text-sm text-gray-500">Trajet n° {incident.carpoolId}</p>
+                          <p className="font-semibold text-lg flex items-center gap-2">
+                            <MapPin className="h-4 w-4 text-red-600" />
+                            {incident.departure} → {incident.destination}
+                          </p>
+                          <p className="text-sm text-gray-600 flex items-center gap-2">
+                            <Calendar className="h-4 w-4" />
+                            {new Date(incident.departureDate).toLocaleDateString("fr-FR")} · départ{" "}
+                            {incident.departureTime} · arrivée {incident.arrivalTime}
+                          </p>
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          Signalé le {new Date(incident.reportedAt).toLocaleDateString("fr-FR")}
+                        </p>
+                      </div>
+                      <div className="grid md:grid-cols-2 gap-4 text-sm">
+                        <div className="flex items-center gap-2 text-gray-600">
+                          <User className="h-4 w-4" />
+                          <span>
+                            <strong>Passager :</strong> {incident.passenger.pseudo} ({incident.passenger.email})
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-gray-600">
+                          <User className="h-4 w-4" />
+                          <span>
+                            <strong>Chauffeur :</strong> {incident.driver.pseudo} ({incident.driver.email})
+                          </span>
+                        </div>
+                      </div>
+                      {incident.comment && (
+                        <p className="text-gray-700 bg-red-50 rounded-lg p-3">{incident.comment}</p>
+                      )}
+                      <div className="pt-4 border-t border-gray-200">
+                        <Button
+                          size="sm"
+                          onClick={() => handleResolve(incident.id)}
+                          disabled={actionLoading === incident.id}
+                        >
+                          <CheckCircle className="h-4 w-4 mr-2" />
+                          {actionLoading === incident.id ? "Traitement..." : "Marquer comme réglé"}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <AlertTriangle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500">Aucun trajet signalé</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Pending Reviews */}
         <Card>

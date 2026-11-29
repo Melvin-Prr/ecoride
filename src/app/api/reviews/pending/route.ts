@@ -46,6 +46,14 @@ export async function GET(req: NextRequest) {
             email: true,
           },
         },
+        carpool: {
+          select: {
+            id: true,
+            departure: true,
+            destination: true,
+            departureDate: true,
+          },
+        },
       },
       orderBy: {
         createdAt: "desc",
