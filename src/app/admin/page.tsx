@@ -251,7 +251,7 @@ export default function AdminPage() {
             </div>
           </Card>
 
-          <Card className="p-6 bg-gradient-to-br from-secondary to-orange-600 shadow-lg hover:shadow-xl transition-shadow">
+          <Card className="p-6 bg-gradient-to-br from-accent-amber to-orange-600 shadow-lg hover:shadow-xl transition-shadow">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-orange-100 mb-1">Total Crédits Plateforme</p>
@@ -321,7 +321,7 @@ export default function AdminPage() {
                     </span>
                     <div className="flex-1 bg-gray-200 rounded-full h-6 relative overflow-hidden">
                       <div
-                        className="bg-secondary h-full rounded-full flex items-center justify-end pr-2"
+                        className="bg-accent-amber h-full rounded-full flex items-center justify-end pr-2"
                         style={{
                           width: `${Math.min(
                             (item.total /
@@ -456,7 +456,7 @@ export default function AdminPage() {
               </thead>
               <tbody>
                 {analytics.recentUsers.map((user) => (
-                  <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <tr key={user.id} className="border-b border-gray-100 hover:bg-surface">
                     <td className="py-3 px-2 text-sm">{user.pseudo}</td>
                     <td className="py-3 px-2 text-sm text-gray-600">{user.email}</td>
                     <td className="py-3 px-2 text-sm">

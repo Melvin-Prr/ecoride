@@ -179,7 +179,7 @@ export default function CreateCarpoolPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
+      <div className="min-h-screen bg-surface py-8 px-4 flex items-center justify-center">
         <p className="text-gray-600">Chargement...</p>
       </div>
     );
@@ -190,7 +190,7 @@ export default function CreateCarpoolPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-surface py-8 px-4">
       <div className="container mx-auto max-w-4xl">
         {/* Header */}
         <div className="mb-8">
@@ -356,7 +356,7 @@ export default function CreateCarpoolPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Euro className="h-5 w-5 text-secondary" />
+                  <Euro className="h-5 w-5 text-accent-amber" />
                   Tarification et véhicule
                 </CardTitle>
               </CardHeader>

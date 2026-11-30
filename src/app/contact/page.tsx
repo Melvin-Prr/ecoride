@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone, Clock } from "lucide-react";
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
+    <div className="min-h-screen bg-surface py-12 px-4">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
@@ -54,7 +54,7 @@ export default function ContactPage() {
               </p>
               <a
                 href="tel:+33123456789"
-                className="text-secondary hover:text-secondary/80 font-semibold"
+                className="text-primary hover:text-primary/80 font-semibold"
               >
                 01 23 45 67 89
               </a>

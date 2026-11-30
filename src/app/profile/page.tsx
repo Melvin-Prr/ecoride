@@ -227,7 +227,7 @@ export default function ProfilePage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
+      <div className="min-h-screen bg-surface py-8 px-4 flex items-center justify-center">
         <p className="text-gray-600">Chargement...</p>
       </div>
     );
@@ -238,7 +238,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-surface py-8 px-4">
       <div className="container mx-auto max-w-6xl">
         {/* Header */}
         <div className="mb-8">
@@ -270,10 +270,10 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg">
                   <div className="flex items-center gap-2">
-                    <Coins className="h-6 w-6 text-secondary" />
+                    <Coins className="h-6 w-6 text-accent-amber" />
                     <span className="font-medium text-gray-700">Crédits</span>
                   </div>
-                  <span className="text-2xl font-bold text-secondary">{user.credits}</span>
+                  <span className="text-2xl font-bold text-accent-amber">{user.credits}</span>
                 </div>
               </CardContent>
             </Card>

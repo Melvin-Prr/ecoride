@@ -211,7 +211,7 @@ export default function EmployeePage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
+      <div className="min-h-screen bg-surface py-8 px-4 flex items-center justify-center">
         <p className="text-gray-600">Chargement...</p>
       </div>
     );
@@ -222,7 +222,7 @@ export default function EmployeePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-surface py-8 px-4">
       <div className="container mx-auto max-w-6xl">
         {/* Header */}
         <div className="mb-8">

@@ -6,8 +6,8 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gray-900 text-gray-300 py-12 px-4">
-      <div className="container mx-auto max-w-6xl">
+    <footer className="bg-darker text-white/70 py-12 px-4">
+      <div className="mx-auto max-w-6xl">
         {/* Main Footer Content */}
         <div className="grid md:grid-cols-4 gap-8 mb-8">
           {/* Brand Section */}
@@ -31,22 +31,22 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">Navigation</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/" className="hover:text-primary transition">
+                <Link href="/" className="hover:text-white transition">
                   Accueil
                 </Link>
               </li>
               <li>
-                <Link href="/covoiturages" className="hover:text-primary transition">
+                <Link href="/covoiturages" className="hover:text-white transition">
                   Rechercher un trajet
                 </Link>
               </li>
               <li>
-                <Link href="/register" className="hover:text-primary transition">
+                <Link href="/register" className="hover:text-white transition">
                   Créer un compte
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-primary transition">
+                <Link href="/login" className="hover:text-white transition">
                   Connexion
                 </Link>
               </li>
@@ -58,17 +58,17 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">Informations</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/legal/mentions-legales" className="hover:text-primary transition">
+                <Link href="/legal/mentions-legales" className="hover:text-white transition">
                   Mentions légales
                 </Link>
               </li>
               <li>
-                <Link href="/legal/privacy" className="hover:text-primary transition">
+                <Link href="/legal/privacy" className="hover:text-white transition">
                   Politique de confidentialité
                 </Link>
               </li>
               <li>
-                <Link href="/legal/terms" className="hover:text-primary transition">
+                <Link href="/legal/terms" className="hover:text-white transition">
                   Conditions générales
                 </Link>
               </li>
@@ -81,7 +81,7 @@ export default function Footer() {
             <div className="space-y-3">
               <a
                 href="mailto:contact@ecoride.com"
-                className="flex items-center gap-2 text-sm hover:text-secondary transition"
+                className="flex items-center gap-2 text-sm hover:text-white transition"
               >
                 <Mail className="h-4 w-4" />
                 contact@ecoride.com
@@ -93,7 +93,7 @@ export default function Footer() {
                   href="https://github.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-8 w-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition"
+                  className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition"
                   aria-label="GitHub"
                 >
                   <Github className="h-4 w-4" />
@@ -102,7 +102,7 @@ export default function Footer() {
                   href="https://twitter.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-8 w-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition"
+                  className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition"
                   aria-label="Twitter"
                 >
                   <Twitter className="h-4 w-4" />
@@ -111,7 +111,7 @@ export default function Footer() {
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-8 w-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition"
+                  className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition"
                   aria-label="LinkedIn"
                 >
                   <Linkedin className="h-4 w-4" />
@@ -122,7 +122,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-gray-800">
+        <div className="pt-8 border-t border-white/10">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
             <p>© {currentYear} EcoRide. Tous droits réservés.</p>
             <p className="flex items-center gap-2">

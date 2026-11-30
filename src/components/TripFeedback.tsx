@@ -123,7 +123,7 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
       : "Le problème signalé a été traité par notre équipe.";
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3">
+    <div className="mb-4 rounded-lg border border-gray-200 bg-surface p-4 space-y-3">
       <p className="text-sm text-gray-700">{statusLine}</p>
       {booking.review ? (
         <p className="text-sm text-gray-700">
