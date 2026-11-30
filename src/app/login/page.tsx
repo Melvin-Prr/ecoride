@@ -6,8 +6,9 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Leaf, Mail, Lock, AlertCircle } from "lucide-react";
+import { Mail, Lock, AlertCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import AuthLayout from "@/components/AuthLayout";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,7 +49,10 @@ export default function LoginPage() {
       router.push("/");
     } catch (error) {
       setErrors({
-        general: error instanceof Error ? error.message : "Email ou mot de passe incorrect. Veuillez réessayer.",
+        general:
+          error instanceof Error
+            ? error.message
+            : "Email ou mot de passe incorrect. Veuillez réessayer.",
       });
     } finally {
       setLoading(false);
@@ -56,109 +60,92 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-sky-100 py-12 px-4">
-      <div className="container mx-auto max-w-md">
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-2 mb-8">
-          <div className="h-12 w-12 rounded-lg bg-primary flex items-center justify-center">
-            <Leaf className="h-8 w-8 text-white" />
-          </div>
-          <span className="text-3xl font-bold text-gray-900">EcoRide</span>
-        </div>
-
-        <Card className="shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-2xl">Connexion</CardTitle>
-            <CardDescription>
-              Connectez-vous à votre compte EcoRide
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* General Error */}
-              {errors.general && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
-                  <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-600">{errors.general}</p>
-                </div>
-              )}
-
-              {/* Email */}
-              <div className="space-y-2">
-                <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="votre@email.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className={`pl-10 ${errors.email ? "border-red-500" : ""}`}
-                    autoComplete="email"
-                  />
-                </div>
-                {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
+    <AuthLayout
+      title="Bon retour parmi nous !"
+      subtitle="Connectez-vous pour réserver vos trajets et suivre vos réservations."
+    >
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-2xl">Connexion</CardTitle>
+          <CardDescription>Connectez-vous à votre compte EcoRide</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* General Error */}
+            {errors.general && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
+                <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+                <p className="text-sm text-red-600">{errors.general}</p>
               </div>
+            )}
 
-              {/* Password */}
-              <div className="space-y-2">
-                <label htmlFor="password" className="text-sm font-medium text-gray-700">
-                  Mot de passe
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className={`pl-10 ${errors.password ? "border-red-500" : ""}`}
-                    autoComplete="current-password"
-                  />
-                </div>
-                {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
+            {/* Email */}
+            <div className="space-y-2">
+              <label htmlFor="email" className="text-sm font-medium text-darker">
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="votre@email.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className={`pl-10 ${errors.email ? "border-red-500" : ""}`}
+                  autoComplete="email"
+                />
               </div>
+              {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
+            </div>
 
-              {/* Submit Button */}
-              <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                disabled={loading}
-              >
-                {loading ? "Connexion..." : "Se connecter"}
-              </Button>
-
-              {/* Register Link */}
-              <div className="text-center pt-4 border-t border-gray-200">
-                <p className="text-sm text-gray-600">
-                  Vous n&apos;avez pas de compte ?{" "}
-                  <Link
-                    href="/register"
-                    className="text-primary hover:text-primary/80 font-medium"
-                  >
-                    Créer un compte
-                  </Link>
-                </p>
+            {/* Password */}
+            <div className="space-y-2">
+              <label htmlFor="password" className="text-sm font-medium text-darker">
+                Mot de passe
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  className={`pl-10 ${errors.password ? "border-red-500" : ""}`}
+                  autoComplete="current-password"
+                />
               </div>
+              {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
+            </div>
 
-              {/* Test Accounts Info (for development) */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
-                <p className="text-xs text-blue-800 font-medium mb-1">Comptes de test :</p>
-                <p className="text-xs text-blue-700">Admin : admin@ecoride.com</p>
-                <p className="text-xs text-blue-700">Employé : employee@ecoride.com</p>
-                <p className="text-xs text-blue-700">Chauffeur : driver@ecoride.com</p>
-                <p className="text-xs text-blue-700">Passager : passenger@ecoride.com</p>
-                <p className="text-xs text-blue-700 mt-1">Mot de passe : Password123!</p>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+            {/* Submit Button */}
+            <Button type="submit" className="w-full" size="lg" disabled={loading}>
+              {loading ? "Connexion..." : "Se connecter"}
+            </Button>
+
+            {/* Register Link */}
+            <div className="text-center pt-4 border-t border-border">
+              <p className="text-sm text-muted-foreground">
+                Vous n&apos;avez pas de compte ?{" "}
+                <Link href="/register" className="text-primary hover:text-primary/80 font-medium">
+                  Créer un compte
+                </Link>
+              </p>
+            </div>
+
+            {/* Test Accounts Info (for development) */}
+            <div className="bg-accent border border-accent rounded-lg p-3 mt-4">
+              <p className="text-xs text-dark font-medium mb-1">Comptes de test :</p>
+              <p className="text-xs text-primary">Admin : admin@ecoride.com</p>
+              <p className="text-xs text-primary">Employé : employee@ecoride.com</p>
+              <p className="text-xs text-primary">Chauffeur : driver@ecoride.com</p>
+              <p className="text-xs text-primary">Passager : passenger@ecoride.com</p>
+              <p className="text-xs text-primary mt-1">Mot de passe : Password123!</p>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </AuthLayout>
   );
 }

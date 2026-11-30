@@ -6,8 +6,9 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Leaf, Mail, User, Lock, AlertCircle } from "lucide-react";
+import { Mail, User, Lock, AlertCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import AuthLayout from "@/components/AuthLayout";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -72,153 +73,142 @@ export default function RegisterPage() {
       await registerUser(formData.email, formData.pseudo, formData.password);
       router.push("/");
     } catch (error) {
-      setErrors({ general: error instanceof Error ? error.message : "Une erreur est survenue. Veuillez réessayer." });
+      setErrors({
+        general:
+          error instanceof Error ? error.message : "Une erreur est survenue. Veuillez réessayer.",
+      });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-sky-100 py-12 px-4">
-      <div className="container mx-auto max-w-md">
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-2 mb-8">
-          <div className="h-12 w-12 rounded-lg bg-primary flex items-center justify-center">
-            <Leaf className="h-8 w-8 text-white" />
-          </div>
-          <span className="text-3xl font-bold text-gray-900">EcoRide</span>
-        </div>
+    <AuthLayout
+      title="Rejoignez la communauté EcoRide"
+      subtitle="Créez votre compte en une minute et recevez 20 crédits offerts."
+    >
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-2xl">Créer un compte</CardTitle>
+          <CardDescription>
+            Rejoignez EcoRide et commencez à voyager de manière écologique
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* General Error */}
+            {errors.general && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
+                <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-red-600">{errors.general}</p>
+              </div>
+            )}
 
-        <Card className="shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-2xl">Créer un compte</CardTitle>
-            <CardDescription>
-              Rejoignez EcoRide et commencez à voyager de manière écologique
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* General Error */}
-              {errors.general && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
-                  <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-600">{errors.general}</p>
-                </div>
+            {/* Pseudo */}
+            <div className="space-y-2">
+              <label htmlFor="pseudo" className="text-sm font-medium text-darker">
+                Pseudo
+              </label>
+              <div className="relative">
+                <User className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
+                <Input
+                  id="pseudo"
+                  type="text"
+                  placeholder="Votre pseudo"
+                  value={formData.pseudo}
+                  onChange={(e) => setFormData({ ...formData, pseudo: e.target.value })}
+                  className={`pl-10 ${errors.pseudo ? "border-red-500" : ""}`}
+                />
+              </div>
+              {errors.pseudo && <p className="text-sm text-red-600">{errors.pseudo}</p>}
+            </div>
+
+            {/* Email */}
+            <div className="space-y-2">
+              <label htmlFor="email" className="text-sm font-medium text-darker">
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="votre@email.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className={`pl-10 ${errors.email ? "border-red-500" : ""}`}
+                />
+              </div>
+              {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
+            </div>
+
+            {/* Password */}
+            <div className="space-y-2">
+              <label htmlFor="password" className="text-sm font-medium text-darker">
+                Mot de passe
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  className={`pl-10 ${errors.password ? "border-red-500" : ""}`}
+                />
+              </div>
+              {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
+              <p className="text-xs text-muted-foreground">
+                Min 8 caractères, 1 majuscule, 1 chiffre, 1 caractère spécial
+              </p>
+            </div>
+
+            {/* Confirm Password */}
+            <div className="space-y-2">
+              <label htmlFor="confirmPassword" className="text-sm font-medium text-darker">
+                Confirmer le mot de passe
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.confirmPassword}
+                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                  className={`pl-10 ${errors.confirmPassword ? "border-red-500" : ""}`}
+                />
+              </div>
+              {errors.confirmPassword && (
+                <p className="text-sm text-red-600">{errors.confirmPassword}</p>
               )}
+            </div>
 
-              {/* Pseudo */}
-              <div className="space-y-2">
-                <label htmlFor="pseudo" className="text-sm font-medium text-gray-700">
-                  Pseudo
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="pseudo"
-                    type="text"
-                    placeholder="Votre pseudo"
-                    value={formData.pseudo}
-                    onChange={(e) => setFormData({ ...formData, pseudo: e.target.value })}
-                    className={`pl-10 ${errors.pseudo ? "border-red-500" : ""}`}
-                  />
-                </div>
-                {errors.pseudo && <p className="text-sm text-red-600">{errors.pseudo}</p>}
-              </div>
+            {/* Submit Button */}
+            <Button type="submit" className="w-full" size="lg" disabled={loading}>
+              {loading ? "Création du compte..." : "Créer mon compte"}
+            </Button>
 
-              {/* Email */}
-              <div className="space-y-2">
-                <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="votre@email.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className={`pl-10 ${errors.email ? "border-red-500" : ""}`}
-                  />
-                </div>
-                {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
-              </div>
+            {/* Welcome Credits Info */}
+            <div className="bg-green-100 border border-success/30 rounded-lg p-3">
+              <p className="text-sm text-success text-center">
+                🎉 Recevez <strong>20 crédits</strong> offerts à l&apos;inscription !
+              </p>
+            </div>
 
-              {/* Password */}
-              <div className="space-y-2">
-                <label htmlFor="password" className="text-sm font-medium text-gray-700">
-                  Mot de passe
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className={`pl-10 ${errors.password ? "border-red-500" : ""}`}
-                  />
-                </div>
-                {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
-                <p className="text-xs text-gray-500">
-                  Min 8 caractères, 1 majuscule, 1 chiffre, 1 caractère spécial
-                </p>
-              </div>
-
-              {/* Confirm Password */}
-              <div className="space-y-2">
-                <label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">
-                  Confirmer le mot de passe
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.confirmPassword}
-                    onChange={(e) =>
-                      setFormData({ ...formData, confirmPassword: e.target.value })
-                    }
-                    className={`pl-10 ${errors.confirmPassword ? "border-red-500" : ""}`}
-                  />
-                </div>
-                {errors.confirmPassword && (
-                  <p className="text-sm text-red-600">{errors.confirmPassword}</p>
-                )}
-              </div>
-
-              {/* Submit Button */}
-              <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                disabled={loading}
-              >
-                {loading ? "Création du compte..." : "Créer mon compte"}
-              </Button>
-
-              {/* Welcome Credits Info */}
-              <div className="bg-success/10 border border-success/30 rounded-lg p-3">
-                <p className="text-sm text-success text-center">
-                  🎉 Recevez <strong>20 crédits</strong> offerts à l&apos;inscription !
-                </p>
-              </div>
-
-              {/* Login Link */}
-              <div className="text-center pt-4 border-t border-gray-200">
-                <p className="text-sm text-gray-600">
-                  Vous avez déjà un compte ?{" "}
-                  <Link href="/login" className="text-primary hover:text-primary/80 font-medium">
-                    Se connecter
-                  </Link>
-                </p>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+            {/* Login Link */}
+            <div className="text-center pt-4 border-t border-border">
+              <p className="text-sm text-muted-foreground">
+                Vous avez déjà un compte ?{" "}
+                <Link href="/login" className="text-primary hover:text-primary/80 font-medium">
+                  Se connecter
+                </Link>
+              </p>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </AuthLayout>
   );
 }
