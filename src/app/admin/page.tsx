@@ -472,7 +472,7 @@ export default function AdminPage() {
                         {user.role}
                       </span>
                     </td>
-                    <td className="py-3 px-2 text-sm">{user.credits} €</td>
+                    <td className="py-3 px-2 text-sm">{user.credits} crédits</td>
                     <td className="py-3 px-2 text-sm">
                       <span
                         className={`px-2 py-1 rounded-full text-xs font-semibold ${
