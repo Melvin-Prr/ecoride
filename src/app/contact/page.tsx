@@ -1,17 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Mail, MapPin, Phone, Clock } from "lucide-react";
+import { DashboardHeader } from "@/components/dashboard";
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-surface py-12 px-4">
-      <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Contactez-nous
-          </h1>
-          <p className="text-lg text-gray-600">
-            Une question ? Notre équipe est là pour vous aider
-          </p>
+    <div className="min-h-screen bg-surface px-4 pb-16 pt-6 md:pt-10">
+      <div className="mx-auto max-w-4xl">
+        <div className="mb-6">
+          <DashboardHeader
+            eyebrow="Contact"
+            title="Contactez-nous"
+            subtitle="Une question ? Notre équipe est là pour vous aider."
+          />
         </div>
 
         <div className="grid md:grid-cols-2 gap-6 mb-8">
@@ -19,14 +19,14 @@ export default function ContactPage() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-accent flex items-center justify-center">
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <span>Email</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600 mb-2">
+              <p className="text-muted-foreground mb-2">
                 Envoyez-nous un email, nous vous répondrons dans les 24h
               </p>
               <a
@@ -49,9 +49,7 @@ export default function ContactPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600 mb-2">
-                Appelez-nous du lundi au vendredi
-              </p>
+              <p className="text-muted-foreground mb-2">Appelez-nous du lundi au vendredi</p>
               <a
                 href="tel:+33123456789"
                 className="text-primary hover:text-primary/80 font-semibold"
@@ -65,14 +63,14 @@ export default function ContactPage() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-accent flex items-center justify-center">
                   <MapPin className="h-6 w-6 text-primary" />
                 </div>
                 <span>Adresse</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 123 Avenue de la République
                 <br />
                 75011 Paris
@@ -93,7 +91,7 @@ export default function ContactPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Lundi - Vendredi : 9h - 18h
                 <br />
                 Samedi : 10h - 16h
@@ -111,47 +109,40 @@ export default function ContactPage() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">
+              <h3 className="font-semibold text-darker mb-2">
                 Comment fonctionne le système de crédits ?
               </h3>
-              <p className="text-gray-600">
-                Lors de votre inscription, vous recevez 20 crédits offerts. Vous
-                utilisez des crédits pour réserver un trajet, et vous gagnez des
-                crédits lorsque vous proposez un covoiturage et que les passagers
-                confirment leur participation.
+              <p className="text-muted-foreground">
+                Lors de votre inscription, vous recevez 20 crédits offerts. Vous utilisez des
+                crédits pour réserver un trajet, et vous gagnez des crédits lorsque vous proposez un
+                covoiturage et que les passagers confirment leur participation.
               </p>
             </div>
 
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">
-                Comment annuler une réservation ?
-              </h3>
-              <p className="text-gray-600">
-                Vous pouvez annuler votre réservation depuis votre espace
-                personnel. Vos crédits vous seront automatiquement remboursés et
-                le conducteur sera notifié par email.
+              <h3 className="font-semibold text-darker mb-2">Comment annuler une réservation ?</h3>
+              <p className="text-muted-foreground">
+                Vous pouvez annuler votre réservation depuis votre espace personnel. Vos crédits
+                vous seront automatiquement remboursés et le conducteur sera notifié par email.
               </p>
             </div>
 
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">
+              <h3 className="font-semibold text-darker mb-2">
                 Qu&apos;est-ce qu&apos;un véhicule écologique ?
               </h3>
-              <p className="text-gray-600">
-                Sur EcoRide, nous considérons comme écologiques les véhicules
-                électriques et hybrides. Ils sont identifiés par un badge vert
-                dans les résultats de recherche.
+              <p className="text-muted-foreground">
+                Sur EcoRide, nous considérons comme écologiques les véhicules électriques et
+                hybrides. Ils sont identifiés par un badge vert dans les résultats de recherche.
               </p>
             </div>
 
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">
-                Comment devenir conducteur ?
-              </h3>
-              <p className="text-gray-600">
-                Après avoir créé votre compte, rendez-vous dans votre profil pour
-                ajouter vos informations de conducteur (véhicule, préférences).
-                Vous pourrez ensuite proposer vos trajets.
+              <h3 className="font-semibold text-darker mb-2">Comment devenir conducteur ?</h3>
+              <p className="text-muted-foreground">
+                Après avoir créé votre compte, rendez-vous dans votre profil pour ajouter vos
+                informations de conducteur (véhicule, préférences). Vous pourrez ensuite proposer
+                vos trajets.
               </p>
             </div>
           </CardContent>
@@ -159,7 +150,7 @@ export default function ContactPage() {
 
         {/* Legal Links */}
         <div className="mt-8 text-center">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             <a href="/legal/mentions-legales" className="hover:text-primary">
               Mentions légales
             </a>

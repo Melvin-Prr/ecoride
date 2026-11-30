@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { canDrive } from "@/lib/roles";
 import Link from "next/link";
+import { DashboardHeader } from "@/components/dashboard";
 import {
   MapPin,
   Calendar,
@@ -48,7 +49,6 @@ export default function CreateCarpoolPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-
   const fetchVehicles = useCallback(async () => {
     try {
       const response = await fetch("/api/users/vehicles", {
@@ -82,7 +82,9 @@ export default function CreateCarpoolPage() {
 
     if (user && token) {
       if (!canDrive(user.role)) {
-        alert("Seuls les chauffeurs peuvent créer des trajets. Choisissez le rôle chauffeur dans votre profil.");
+        alert(
+          "Seuls les chauffeurs peuvent créer des trajets. Choisissez le rôle chauffeur dans votre profil."
+        );
         router.push("/profile");
         return;
       }
@@ -119,7 +121,11 @@ export default function CreateCarpoolPage() {
     if (!formData.arrivalTime) {
       newErrors.arrivalTime = "L'heure d'arrivée est requise";
     }
-    if (formData.departureTime && formData.arrivalTime && formData.departureTime >= formData.arrivalTime) {
+    if (
+      formData.departureTime &&
+      formData.arrivalTime &&
+      formData.departureTime >= formData.arrivalTime
+    ) {
       newErrors.arrivalTime = "L'heure d'arrivée doit être après l'heure de départ";
     }
     if (formData.availableSeats < 1 || formData.availableSeats > 8) {
@@ -166,7 +172,11 @@ export default function CreateCarpoolPage() {
       } else {
         setErrors({
           ...(data.errors || {}),
-          general: data.error || (data.errors ? "Veuillez corriger les champs indiqués" : "Erreur lors de la création du trajet"),
+          general:
+            data.error ||
+            (data.errors
+              ? "Veuillez corriger les champs indiqués"
+              : "Erreur lors de la création du trajet"),
         });
       }
     } catch (error) {
@@ -180,7 +190,7 @@ export default function CreateCarpoolPage() {
   if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-surface py-8 px-4 flex items-center justify-center">
-        <p className="text-gray-600">Chargement...</p>
+        <p className="text-muted-foreground">Chargement...</p>
       </div>
     );
   }
@@ -190,12 +200,14 @@ export default function CreateCarpoolPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface py-8 px-4">
-      <div className="container mx-auto max-w-4xl">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Proposer un trajet</h1>
-          <p className="text-gray-600">Partagez votre trajet et gagnez des crédits</p>
+    <div className="min-h-screen bg-surface px-4 pb-16 pt-6 md:pt-10">
+      <div className="mx-auto max-w-4xl">
+        <div className="mb-6">
+          <DashboardHeader
+            eyebrow="Conducteur"
+            title="Proposer un trajet"
+            subtitle="Partagez votre trajet et gagnez des crédits à chaque passager."
+          />
         </div>
 
         {vehicles.length === 0 && (
@@ -204,9 +216,10 @@ export default function CreateCarpoolPage() {
               <div className="flex items-start gap-4">
                 <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">Aucun véhicule enregistré</h3>
-                  <p className="text-gray-600 mb-3">
-                    Vous devez d&apos;abord ajouter un véhicule à votre profil pour proposer un trajet.
+                  <h3 className="font-semibold text-darker mb-2">Aucun véhicule enregistré</h3>
+                  <p className="text-muted-foreground mb-3">
+                    Vous devez d&apos;abord ajouter un véhicule à votre profil pour proposer un
+                    trajet.
                   </p>
                   <Button asChild size="sm">
                     <Link href="/profile#vehicules">Ajouter un véhicule</Link>
@@ -242,7 +255,7 @@ export default function CreateCarpoolPage() {
                       Lieu de départ <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <MapPin className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <Input
                         id="departure"
                         type="text"
@@ -261,7 +274,7 @@ export default function CreateCarpoolPage() {
                       Lieu d&apos;arrivée <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <MapPin className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <Input
                         id="destination"
                         type="text"
@@ -271,7 +284,9 @@ export default function CreateCarpoolPage() {
                         className={`pl-10 ${errors.destination ? "border-red-500" : ""}`}
                       />
                     </div>
-                    {errors.destination && <p className="text-sm text-red-600">{errors.destination}</p>}
+                    {errors.destination && (
+                      <p className="text-sm text-red-600">{errors.destination}</p>
+                    )}
                   </div>
 
                   {/* Departure Date */}
@@ -280,17 +295,21 @@ export default function CreateCarpoolPage() {
                       Date de départ <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <Calendar className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <Input
                         id="departureDate"
                         type="date"
                         value={formData.departureDate}
-                        onChange={(e) => setFormData({ ...formData, departureDate: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, departureDate: e.target.value })
+                        }
                         className={`pl-10 ${errors.departureDate ? "border-red-500" : ""}`}
                         min={new Date().toISOString().split("T")[0]}
                       />
                     </div>
-                    {errors.departureDate && <p className="text-sm text-red-600">{errors.departureDate}</p>}
+                    {errors.departureDate && (
+                      <p className="text-sm text-red-600">{errors.departureDate}</p>
+                    )}
                   </div>
 
                   {/* Departure Time */}
@@ -299,16 +318,20 @@ export default function CreateCarpoolPage() {
                       Heure de départ <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <Clock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <Clock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <Input
                         id="departureTime"
                         type="time"
                         value={formData.departureTime}
-                        onChange={(e) => setFormData({ ...formData, departureTime: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, departureTime: e.target.value })
+                        }
                         className={`pl-10 ${errors.departureTime ? "border-red-500" : ""}`}
                       />
                     </div>
-                    {errors.departureTime && <p className="text-sm text-red-600">{errors.departureTime}</p>}
+                    {errors.departureTime && (
+                      <p className="text-sm text-red-600">{errors.departureTime}</p>
+                    )}
                   </div>
 
                   {/* Arrival Time */}
@@ -317,7 +340,7 @@ export default function CreateCarpoolPage() {
                       Heure d&apos;arrivée estimée <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <Clock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <Clock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <Input
                         id="arrivalTime"
                         type="time"
@@ -326,7 +349,9 @@ export default function CreateCarpoolPage() {
                         className={`pl-10 ${errors.arrivalTime ? "border-red-500" : ""}`}
                       />
                     </div>
-                    {errors.arrivalTime && <p className="text-sm text-red-600">{errors.arrivalTime}</p>}
+                    {errors.arrivalTime && (
+                      <p className="text-sm text-red-600">{errors.arrivalTime}</p>
+                    )}
                   </div>
 
                   {/* Available Seats */}
@@ -335,18 +360,22 @@ export default function CreateCarpoolPage() {
                       Places disponibles <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <Users className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <Users className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <Input
                         id="availableSeats"
                         type="number"
                         min={1}
                         max={8}
                         value={formData.availableSeats}
-                        onChange={(e) => setFormData({ ...formData, availableSeats: parseInt(e.target.value) })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, availableSeats: parseInt(e.target.value) })
+                        }
                         className={`pl-10 ${errors.availableSeats ? "border-red-500" : ""}`}
                       />
                     </div>
-                    {errors.availableSeats && <p className="text-sm text-red-600">{errors.availableSeats}</p>}
+                    {errors.availableSeats && (
+                      <p className="text-sm text-red-600">{errors.availableSeats}</p>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -368,18 +397,22 @@ export default function CreateCarpoolPage() {
                       Prix par place (crédits) <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <Euro className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <Euro className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <Input
                         id="pricePerSeat"
                         type="number"
                         min={1}
                         value={formData.pricePerSeat}
-                        onChange={(e) => setFormData({ ...formData, pricePerSeat: parseInt(e.target.value) })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, pricePerSeat: parseInt(e.target.value) })
+                        }
                         className={`pl-10 ${errors.pricePerSeat ? "border-red-500" : ""}`}
                       />
                     </div>
-                    {errors.pricePerSeat && <p className="text-sm text-red-600">{errors.pricePerSeat}</p>}
-                    <p className="text-sm text-gray-500">
+                    {errors.pricePerSeat && (
+                      <p className="text-sm text-red-600">{errors.pricePerSeat}</p>
+                    )}
+                    <p className="text-sm text-muted-foreground">
                       Prix affiché aux passagers (avec 2 crédits de frais plateforme) :{" "}
                       {(formData.pricePerSeat || 0) + 2} crédits
                     </p>
@@ -391,13 +424,13 @@ export default function CreateCarpoolPage() {
                       Véhicule <span className="text-red-600">*</span>
                     </Label>
                     <div className="relative">
-                      <Car className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <Car className="absolute left-3 top-3 h-5 w-5 text-muted-foreground/70" />
                       <select
                         id="vehicleId"
                         value={formData.vehicleId}
                         onChange={(e) => setFormData({ ...formData, vehicleId: e.target.value })}
                         className={`w-full pl-10 pr-3 py-2 border rounded-md ${
-                          errors.vehicleId ? "border-red-500" : "border-gray-300"
+                          errors.vehicleId ? "border-red-500" : "border-border"
                         }`}
                       >
                         {vehicles.length === 0 ? (
@@ -405,14 +438,18 @@ export default function CreateCarpoolPage() {
                         ) : (
                           vehicles.map((vehicle) => (
                             <option key={vehicle.id} value={vehicle.id}>
-                              {vehicle.brand} {vehicle.model} - {vehicle.energyType} ({vehicle.seats} places)
+                              {vehicle.brand} {vehicle.model} - {vehicle.energyType} (
+                              {vehicle.seats} places)
                             </option>
                           ))
                         )}
                       </select>
                     </div>
                     {errors.vehicleId && <p className="text-sm text-red-600">{errors.vehicleId}</p>}
-                    <Link href="/profile#vehicules" className="text-sm text-primary hover:underline">
+                    <Link
+                      href="/profile#vehicules"
+                      className="text-sm text-primary hover:underline"
+                    >
                       + Ajouter un nouveau véhicule
                     </Link>
                   </div>
@@ -429,9 +466,9 @@ export default function CreateCarpoolPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600">
-                  Les préférences affichées aux passagers (fumeur, animaux, préférences personnelles) sont
-                  celles de votre profil.{" "}
+                <p className="text-muted-foreground">
+                  Les préférences affichées aux passagers (fumeur, animaux, préférences
+                  personnelles) sont celles de votre profil.{" "}
                   <Link href="/profile#preferences" className="text-primary hover:underline">
                     Modifier mes préférences
                   </Link>
