@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Menu, X, User, LogOut, Coins, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,6 +12,16 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+
+  const navLinks = [
+    { href: "/", label: "Accueil" },
+    { href: "/covoiturages", label: "Covoiturages" },
+    { href: "/contact", label: "Contact" },
+  ];
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   // Staff accounts get a shortcut to their workspace
   const staffSpace =
@@ -32,8 +42,8 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-      <nav className="container mx-auto px-4 py-4">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-border">
+      <nav className="mx-auto max-w-6xl px-4 py-3 md:py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
@@ -43,38 +53,34 @@ export default function Header() {
               width={150} 
               height={40}
               priority
-              className="h-10 w-auto"
+              className="h-9 w-auto md:h-10"
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            <Link
-              href="/"
-              className="text-gray-700 hover:text-primary font-medium transition"
-            >
-              Accueil
-            </Link>
-            <Link
-              href="/covoiturages"
-              className="text-gray-700 hover:text-primary font-medium transition"
-            >
-              Covoiturages
-            </Link>
-            <Link
-              href="/contact"
-              className="text-gray-700 hover:text-primary font-medium transition"
-            >
-              Contact
-            </Link>
+          <div className="hidden md:flex items-center gap-1">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={`rounded-md px-4 py-2 font-medium transition ${
+                  isActive(link.href)
+                    ? "bg-accent text-primary"
+                    : "text-darker hover:bg-surface hover:text-primary"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
 
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center gap-4">
             {user ? (
               <>
-                <div className="flex items-center gap-2 text-sm text-gray-700">
-                  <Coins className="h-4 w-4 text-secondary" />
+                <div className="flex items-center gap-2 text-sm text-darker">
+                  <Coins className="h-4 w-4 text-accent-amber" />
                   <span className="font-semibold">{user.credits} crédits</span>
                 </div>
                 {staffSpace && (
@@ -111,50 +117,45 @@ export default function Header() {
           {/* Mobile Menu Button */}
           <button
             onClick={toggleMobileMenu}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
-            aria-label="Toggle mobile menu"
+            className="md:hidden p-2 rounded-md bg-surface hover:bg-accent transition"
+            aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? (
-              <X className="h-6 w-6 text-gray-700" />
+              <X className="h-6 w-6 text-darker" />
             ) : (
-              <Menu className="h-6 w-6 text-gray-700" />
+              <Menu className="h-6 w-6 text-darker" />
             )}
           </button>
         </div>
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4 space-y-4">
-            <Link
-              href="/"
-              className="block text-gray-700 hover:text-primary font-medium transition py-2"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Accueil
-            </Link>
-            <Link
-              href="/covoiturages"
-              className="block text-gray-700 hover:text-primary font-medium transition py-2"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Covoiturages
-            </Link>
-            <Link
-              href="/contact"
-              className="block text-gray-700 hover:text-primary font-medium transition py-2"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Contact
-            </Link>
+          <div className="md:hidden mt-3 pb-2 border-t border-border pt-3 space-y-1">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={`block rounded-md px-3 py-2 font-medium transition ${
+                  isActive(link.href)
+                    ? "bg-accent text-primary"
+                    : "text-darker hover:bg-surface"
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
             <div className="flex flex-col gap-2 pt-4">
               {user ? (
                 <>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg">
-                    <User className="h-5 w-5 text-gray-700" />
+                  <div className="flex items-center gap-2 px-4 py-2 bg-surface rounded-md">
+                    <User className="h-5 w-5 text-darker" />
                     <div className="flex-1">
                       <p className="font-semibold text-gray-900">{user.pseudo}</p>
                       <p className="text-sm text-gray-600 flex items-center gap-1">
-                        <Coins className="h-3 w-3 text-secondary" />
+                        <Coins className="h-3 w-3 text-accent-amber" />
                         {user.credits} crédits
                       </p>
                     </div>
