@@ -37,7 +37,10 @@ export default function Hero() {
             <h1 className="mx-auto max-w-2xl text-4xl font-bold leading-tight text-white md:text-5xl md:leading-[1.15]">
               Voyagez partout à petit&nbsp;prix&nbsp;!
             </h1>
-            <div id="search" className="mx-auto mt-8 max-w-4xl scroll-mt-24 text-left md:mt-10">
+            <p className="mx-auto mt-4 max-w-xl text-base text-white/80 md:text-lg">
+              Trouvez ou proposez des trajets près de chez vous, et voyagez plus vert.
+            </p>
+            <div id="search" className="mx-auto mt-8 max-w-4xl scroll-mt-24 text-left">
               <SearchBar />
             </div>
           </div>
