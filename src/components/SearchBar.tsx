@@ -1,124 +1,110 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Search, MapPin, Calendar } from "lucide-react";
+import { Search, MapPin, CircleDot, Calendar } from "lucide-react";
 
-export default function SearchBar() {
-  const [departure, setDeparture] = useState("");
-  const [destination, setDestination] = useState("");
-  const [date, setDate] = useState("");
+interface SearchBarProps {
+  initialFrom?: string;
+  initialTo?: string;
+  initialDate?: string;
+  loading?: boolean;
+  /** When set, the search runs in place instead of opening the results page. */
+  onSearch?: (from: string, to: string, date: string) => void;
+}
+
+const fieldClass =
+  "h-12 w-full rounded-md border border-transparent bg-surface pl-10 pr-3 text-sm text-darker placeholder:text-muted-foreground outline-none transition focus:border-ring focus:bg-white focus:ring-[3px] focus:ring-ring/30";
+
+export default function SearchBar({
+  initialFrom = "",
+  initialTo = "",
+  initialDate = "",
+  loading = false,
+  onSearch,
+}: SearchBarProps) {
+  const router = useRouter();
+  const [departure, setDeparture] = useState(initialFrom);
+  const [destination, setDestination] = useState(initialTo);
+  const [date, setDate] = useState(initialDate);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    const from = departure.trim();
+    const to = destination.trim();
+    if (!from || !to || !date) return;
 
-    // Validation
-    if (!departure || !destination || !date) {
-      alert("Veuillez remplir tous les champs");
+    if (onSearch) {
+      onSearch(from, to, date);
       return;
     }
 
-    // Redirect to search results
-    const params = new URLSearchParams({
-      from: departure,
-      to: destination,
-      date: date,
-    });
-    window.location.href = `/covoiturages?${params.toString()}`;
+    const params = new URLSearchParams({ from, to, date });
+    router.push(`/covoiturages?${params.toString()}`);
   };
 
   return (
-    <section id="search" className="py-12 px-4 bg-white">
-      <div className="container mx-auto max-w-4xl">
-        <Card className="shadow-xl border-2 border-blue-100">
-          <CardContent className="pt-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-              Rechercher un covoiturage
-            </h2>
-
-            <form onSubmit={handleSearch} className="space-y-4">
-              <div className="grid md:grid-cols-3 gap-4">
-                {/* Departure */}
-                <div className="space-y-2">
-                  <label htmlFor="departure" className="text-sm font-medium text-gray-700">
-                    Départ
-                  </label>
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      id="departure"
-                      type="text"
-                      placeholder="Paris, Lyon, Marseille..."
-                      value={departure}
-                      onChange={(e) => setDeparture(e.target.value)}
-                      className="pl-10"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Destination */}
-                <div className="space-y-2">
-                  <label htmlFor="destination" className="text-sm font-medium text-gray-700">
-                    Arrivée
-                  </label>
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      id="destination"
-                      type="text"
-                      placeholder="Paris, Lyon, Marseille..."
-                      value={destination}
-                      onChange={(e) => setDestination(e.target.value)}
-                      className="pl-10"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Date */}
-                <div className="space-y-2">
-                  <label htmlFor="date" className="text-sm font-medium text-gray-700">
-                    Date
-                  </label>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      id="date"
-                      type="date"
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                      className="pl-10"
-                      min={new Date().toISOString().split("T")[0]}
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Search Button */}
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-              >
-                <Search className="mr-2 h-5 w-5" />
-                Rechercher
-              </Button>
-            </form>
-
-            {/* Quick Info */}
-            <div className="mt-6 pt-6 border-t border-gray-100">
-              <p className="text-sm text-gray-600 text-center">
-                💡 <strong>Astuce :</strong> Réservez votre trajet à l&apos;avance pour bénéficier
-                des meilleurs tarifs
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+    <form
+      onSubmit={handleSearch}
+      role="search"
+      aria-label="Rechercher un covoiturage"
+      className="grid w-full gap-2 rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/5 md:grid-cols-[1fr_1fr_1fr_auto]"
+    >
+      <div className="relative">
+        <label htmlFor="search-departure" className="sr-only">
+          Ville de départ
+        </label>
+        <CircleDot className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+        <input
+          id="search-departure"
+          type="text"
+          placeholder="Départ"
+          value={departure}
+          onChange={(e) => setDeparture(e.target.value)}
+          className={fieldClass}
+          autoComplete="address-level2"
+          required
+        />
       </div>
-    </section>
+
+      <div className="relative">
+        <label htmlFor="search-destination" className="sr-only">
+          Ville d&apos;arrivée
+        </label>
+        <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+        <input
+          id="search-destination"
+          type="text"
+          placeholder="Arrivée"
+          value={destination}
+          onChange={(e) => setDestination(e.target.value)}
+          className={fieldClass}
+          autoComplete="address-level2"
+          required
+        />
+      </div>
+
+      <div className="relative">
+        <label htmlFor="search-date" className="sr-only">
+          Date du trajet
+        </label>
+        <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+        <input
+          id="search-date"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className={fieldClass}
+          min={new Date().toISOString().split("T")[0]}
+          required
+        />
+      </div>
+
+      <Button type="submit" size="lg" className="h-12 px-6" disabled={loading}>
+        <Search className="h-4 w-4" />
+        {loading ? "Recherche..." : "Rechercher"}
+      </Button>
+    </form>
   );
 }

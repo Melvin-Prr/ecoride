@@ -1,97 +1,103 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { TrendingDown, Users, Shield, Zap } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import SearchBar from "@/components/SearchBar";
+import { Leaf, ShieldCheck, Users, Wallet, ArrowRight } from "lucide-react";
+
+const features = [
+  {
+    icon: Wallet,
+    title: "Économique",
+    text: "Partagez les frais du trajet et payez en crédits, sans surprise.",
+  },
+  {
+    icon: Leaf,
+    title: "Écologique",
+    text: "Repérez les trajets en voiture électrique grâce au badge éco.",
+  },
+  {
+    icon: Users,
+    title: "Convivial",
+    text: "Consultez les préférences du conducteur avant de réserver.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Sécurisé",
+    text: "Avis vérifiés par notre équipe et double confirmation de réservation.",
+  },
+];
 
 export default function Hero() {
   return (
-    <section 
-      className="relative py-24 px-4 overflow-hidden"
-      style={{
-        backgroundImage: `
-          linear-gradient(rgba(30, 58, 95, 0.75), rgba(15, 23, 42, 0.75)),
-          url('/assets/background_main.jpg')
-        `,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center center',
-        backgroundRepeat: 'no-repeat',
-        minHeight: '600px'
-      }}
-    >
-      <div className="container mx-auto max-w-6xl relative z-10">
-        {/* Main Hero Content */}
-        <div className="text-center mb-20">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 drop-shadow-lg">
-            Voyagez partout à<br />
-            <span className="text-white">petit prix !</span>
-          </h1>
+    <>
+      {/* Hero */}
+      <section className="px-4 pt-6 md:pt-10">
+        <div className="mx-auto max-w-6xl">
+          <div className="relative rounded-2xl bg-dark px-4 pb-40 pt-12 text-center sm:px-8 md:pb-64 md:pt-16">
+            <h1 className="mx-auto max-w-2xl text-4xl font-bold leading-tight text-white md:text-5xl md:leading-[1.15]">
+              Voyagez partout à petit&nbsp;prix&nbsp;!
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-base text-white/80 md:text-lg">
+              Trouvez ou proposez des trajets près de chez vous, et voyagez plus vert.
+            </p>
+            <div id="search" className="mx-auto mt-8 max-w-4xl scroll-mt-24 text-left">
+              <SearchBar />
+            </div>
+          </div>
 
-          <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto drop-shadow">
-            Partagez vos trajets et économisez sur vos déplacements quotidiens.
-            Rejoignez la communauté EcoRide dès maintenant.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button asChild size="lg">
-              <Link href="#search">Rechercher un trajet</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="bg-white/10 hover:bg-white/20 text-white border-white/30">
-              <Link href="/register">Créer un compte</Link>
-            </Button>
+          <div className="relative mx-auto -mt-32 w-[92%] md:-mt-52 md:w-5/6">
+            <Image
+              src="/assets/background_main.jpg"
+              alt="Passagers en covoiturage sur une route de campagne"
+              width={1600}
+              height={900}
+              priority
+              className="aspect-[16/9] w-full rounded-2xl object-cover shadow-xl md:aspect-[2/1]"
+            />
           </div>
         </div>
+      </section>
 
-        {/* Features Cards */}
-        <div className="grid md:grid-cols-4 gap-6">
-          <Card className="border-transparent bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="pt-6">
-              <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                <TrendingDown className="h-6 w-6 text-primary" />
+      {/* Features */}
+      <section className="px-4 py-16 md:py-24">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-center text-xs font-semibold uppercase tracking-widest text-primary">
+            Pourquoi EcoRide
+          </p>
+          <h2 className="mt-2 text-center text-2xl font-semibold text-darker md:text-4xl">
+            Le covoiturage simple et responsable
+          </h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {features.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-xl bg-surface p-6">
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-primary shadow-sm">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-darker">{title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
               </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Économique</h3>
-              <p className="text-sm text-gray-600">
-                Partagez les frais et voyagez à petit prix
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-transparent bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="pt-6">
-              <div className="h-12 w-12 rounded-lg bg-success/10 flex items-center justify-center mb-4">
-                <Zap className="h-6 w-6 text-success" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Écologique</h3>
-              <p className="text-sm text-gray-600">
-                Réduisez votre empreinte carbone ensemble
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-transparent bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="pt-6">
-              <div className="h-12 w-12 rounded-lg bg-secondary/10 flex items-center justify-center mb-4">
-                <Users className="h-6 w-6 text-secondary" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Convivial</h3>
-              <p className="text-sm text-gray-600">
-                Rencontrez des personnes partageant vos trajets
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-transparent bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="pt-6">
-              <div className="h-12 w-12 rounded-lg bg-destructive/10 flex items-center justify-center mb-4">
-                <Shield className="h-6 w-6 text-destructive" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Sécurisé</h3>
-              <p className="text-sm text-gray-600">
-                Profils vérifiés et système d&apos;évaluation
-              </p>
-            </CardContent>
-          </Card>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* Driver call to action */}
+      <section className="px-4 pb-16 md:pb-24">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-2xl bg-primary p-8 md:flex-row md:items-center md:justify-between md:p-12">
+          <div>
+            <h2 className="text-2xl font-semibold text-white md:text-3xl">Vous êtes conducteur ?</h2>
+            <p className="mt-2 max-w-lg text-white/80">
+              Publiez votre trajet en quelques minutes et gagnez des crédits à chaque passager.
+            </p>
+          </div>
+          <Button asChild size="lg" variant="outline" className="border-white bg-white text-primary hover:bg-white/90 hover:text-primary">
+            <Link href="/create-carpool">
+              Proposer un trajet
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+    </>
   );
 }
