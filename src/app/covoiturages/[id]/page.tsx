@@ -5,13 +5,11 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-  MapPin,
   Calendar,
   Clock,
   Users,
   Star,
   Leaf,
-  Euro,
   Car,
   Music,
   Cigarette,
@@ -183,8 +181,8 @@ export default function CarpoolDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
-        <p className="text-gray-600">Chargement...</p>
+      <div className="min-h-screen bg-surface py-8 px-4 flex items-center justify-center">
+        <p className="text-muted-foreground">Chargement...</p>
       </div>
     );
   }
@@ -194,12 +192,12 @@ export default function CarpoolDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="container mx-auto max-w-5xl">
+    <div className="min-h-screen bg-surface py-8 px-4">
+      <div className="mx-auto max-w-6xl">
         {/* Back Button */}
         <Button
-          variant="outline"
-          className="mb-6"
+          variant="ghost"
+          className="mb-4 -ml-3 text-primary hover:text-primary"
           onClick={() => router.back()}
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -213,9 +211,9 @@ export default function CarpoolDetailPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-start justify-between">
-                  <CardTitle className="text-2xl">Détails du trajet</CardTitle>
+                  <CardTitle className="font-heading text-xl md:text-2xl">Détails du trajet</CardTitle>
                   {isEco && (
-                    <div className="flex items-center gap-1 bg-success/10 text-success px-3 py-1 rounded-full">
+                    <div className="flex items-center gap-1 bg-green-100 text-success px-3 py-1 rounded-full">
                       <Leaf className="h-4 w-4" />
                       <span className="text-sm font-medium">Écologique</span>
                     </div>
@@ -224,25 +222,30 @@ export default function CarpoolDetailPage() {
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Route */}
-                <div className="flex items-start gap-4">
-                  <MapPin className="h-6 w-6 text-primary mt-1 shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-lg font-semibold text-gray-900">
-                      {carpool.departure}
+                <ol className="relative space-y-6 pl-8">
+                  <span className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-border" aria-hidden="true" />
+                  <li className="relative">
+                    <span className="absolute -left-8 top-1.5 h-4 w-4 rounded-full border-4 border-accent bg-primary" aria-hidden="true" />
+                    <p className="font-heading text-lg font-semibold text-darker">
+                      {carpool.departureTime} · {carpool.departure}
                     </p>
-                    <div className="h-10 border-l-2 border-gray-300 ml-3 my-2"></div>
-                    <p className="text-lg font-semibold text-gray-900">
-                      {carpool.destination}
+                    <p className="text-sm text-muted-foreground">Départ</p>
+                  </li>
+                  <li className="relative">
+                    <span className="absolute -left-8 top-1.5 h-4 w-4 rounded-full border-4 border-accent bg-primary" aria-hidden="true" />
+                    <p className="font-heading text-lg font-semibold text-darker">
+                      {carpool.arrivalTime} · {carpool.destination}
                     </p>
-                  </div>
-                </div>
+                    <p className="text-sm text-muted-foreground">Arrivée</p>
+                  </li>
+                </ol>
 
                 {/* Date & Time */}
-                <div className="grid md:grid-cols-2 gap-4 pt-4 border-t border-gray-200">
+                <div className="grid md:grid-cols-2 gap-4 pt-4 border-t border-border">
                   <div className="flex items-center gap-3">
-                    <Calendar className="h-5 w-5 text-gray-600" />
+                    <Calendar className="h-5 w-5 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-gray-500">Date</p>
+                      <p className="text-sm text-muted-foreground">Date</p>
                       <p className="font-semibold">
                         {new Date(carpool.departureDate).toLocaleDateString("fr-FR", {
                           weekday: "long",
@@ -254,9 +257,9 @@ export default function CarpoolDetailPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Clock className="h-5 w-5 text-gray-600" />
+                    <Clock className="h-5 w-5 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-gray-500">Horaires</p>
+                      <p className="text-sm text-muted-foreground">Horaires</p>
                       <p className="font-semibold">
                         {carpool.departureTime} - {carpool.arrivalTime}
                       </p>
@@ -265,10 +268,10 @@ export default function CarpoolDetailPage() {
                 </div>
 
                 {/* Seats */}
-                <div className="flex items-center gap-3 pt-4 border-t border-gray-200">
-                  <Users className="h-5 w-5 text-gray-600" />
+                <div className="flex items-center gap-3 pt-4 border-t border-border">
+                  <Users className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-sm text-gray-500">Places disponibles</p>
+                    <p className="text-sm text-muted-foreground">Places disponibles</p>
                     <p className="font-semibold text-lg">
                       {carpool.availableSeats} {carpool.availableSeats > 1 ? "places" : "place"}
                     </p>
@@ -288,13 +291,13 @@ export default function CarpoolDetailPage() {
               <CardContent>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm text-gray-500">Marque et modèle</p>
+                    <p className="text-sm text-muted-foreground">Marque et modèle</p>
                     <p className="font-semibold">
                       {carpool.vehicle.brand} {carpool.vehicle.model}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-500">Type d&apos;énergie</p>
+                    <p className="text-sm text-muted-foreground">Type d&apos;énergie</p>
                     <p className="font-semibold">
                       {carpool.vehicle.energyType === "ELECTRIC" && "Électrique"}
                       {carpool.vehicle.energyType === "HYBRID" && "Hybride"}
@@ -304,7 +307,7 @@ export default function CarpoolDetailPage() {
                   </div>
                   {carpool.vehicle.color && (
                     <div>
-                      <p className="text-sm text-gray-500">Couleur</p>
+                      <p className="text-sm text-muted-foreground">Couleur</p>
                       <p className="font-semibold">{carpool.vehicle.color}</p>
                     </div>
                   )}
@@ -323,7 +326,7 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.smokingAllowed
-                          ? "bg-success/10 text-success"
+                          ? "bg-green-100 text-success"
                           : "bg-red-100 text-red-600"
                       }`}
                     >
@@ -339,7 +342,7 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.petsAllowed
-                          ? "bg-success/10 text-success"
+                          ? "bg-green-100 text-success"
                           : "bg-red-100 text-red-600"
                       }`}
                     >
@@ -355,7 +358,7 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.musicAllowed
-                          ? "bg-success/10 text-success"
+                          ? "bg-green-100 text-success"
                           : "bg-red-100 text-red-600"
                       }`}
                     >
@@ -371,7 +374,7 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.talkingAllowed
-                          ? "bg-success/10 text-success"
+                          ? "bg-green-100 text-success"
                           : "bg-red-100 text-red-600"
                       }`}
                     >
@@ -386,11 +389,11 @@ export default function CarpoolDetailPage() {
                 </div>
                 {carpool.preferences.customPreferences &&
                   carpool.preferences.customPreferences.length > 0 && (
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <p className="text-sm text-gray-500 mb-2">Autres préférences</p>
+                    <div className="mt-4 pt-4 border-t border-border">
+                      <p className="text-sm text-muted-foreground mb-2">Autres préférences</p>
                       <ul className="list-disc pl-5 space-y-1">
                         {carpool.preferences.customPreferences.map((pref) => (
-                          <li key={pref} className="text-gray-800">
+                          <li key={pref} className="text-darker">
                             {pref}
                           </li>
                         ))}
@@ -409,12 +412,12 @@ export default function CarpoolDetailPage() {
                 {carpool.reviews.map((review: Review) => (
                   <div
                     key={review.id}
-                    className="pb-4 border-b border-gray-200 last:border-0 last:pb-0"
+                    className="pb-4 border-b border-border last:border-0 last:pb-0"
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div>
-                        <p className="font-semibold text-gray-900">{review.author}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="font-semibold text-darker">{review.author}</p>
+                        <p className="text-xs text-muted-foreground">
                           {new Date(review.createdAt).toLocaleDateString("fr-FR")}
                         </p>
                       </div>
@@ -424,14 +427,14 @@ export default function CarpoolDetailPage() {
                             key={`star-${review.id}-${i}`}
                             className={`h-4 w-4 ${
                               i < review.rating
-                                ? "fill-yellow-400 text-yellow-400"
-                                : "text-gray-300"
+                                ? "fill-amber-400 text-amber-400"
+                                : "text-border"
                             }`}
                           />
                         ))}
                       </div>
                     </div>
-                    <p className="text-gray-600 text-sm">{review.comment}</p>
+                    <p className="text-muted-foreground text-sm">{review.comment}</p>
                   </div>
                 ))}
               </CardContent>
@@ -440,7 +443,7 @@ export default function CarpoolDetailPage() {
 
           {/* Sidebar - Booking */}
           <div className="lg:col-span-1">
-            <Card className="sticky top-24">
+            <Card className="lg:sticky lg:top-24">
               <CardHeader>
                 <CardTitle>Réservation</CardTitle>
               </CardHeader>
@@ -448,7 +451,7 @@ export default function CarpoolDetailPage() {
                 {/* Driver Info */}
                 <div>
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="h-16 w-16 rounded-full bg-blue-100 flex items-center justify-center">
+                    <div className="h-14 w-14 rounded-full bg-accent flex items-center justify-center">
                       <span className="text-primary font-bold text-2xl">
                         {carpool.driver.pseudo.charAt(0).toUpperCase()}
                       </span>
@@ -456,11 +459,11 @@ export default function CarpoolDetailPage() {
                     <div>
                       <p className="font-semibold text-lg">{carpool.driver.pseudo}</p>
                       <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                         <span className="text-sm font-medium">
                           {carpool.driver.rating.toFixed(1)}
                         </span>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                           ({carpool.driver.totalTrips} trajets)
                         </span>
                       </div>
@@ -469,34 +472,33 @@ export default function CarpoolDetailPage() {
                 </div>
 
                 {/* Price */}
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-4 border-t border-border">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-gray-600">Prix par place</span>
+                    <span className="text-muted-foreground">Prix par place</span>
                     <span className="font-semibold">{carpool.pricePerSeat} crédits</span>
                   </div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-gray-600">Frais plateforme</span>
+                    <span className="text-muted-foreground">Frais plateforme</span>
                     <span className="font-semibold">
                       {carpool.platformPrice - carpool.pricePerSeat} crédits
                     </span>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-gray-200">
+                  <div className="flex items-center justify-between pt-2 border-t border-border">
                     <span className="font-semibold text-lg">Total</span>
-                    <div className="flex items-center gap-1">
-                      <Euro className="h-5 w-5 text-secondary" />
-                      <span className="text-2xl font-bold text-secondary">
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-heading text-2xl font-bold text-darker">
                         {carpool.platformPrice}
                       </span>
-                      <span className="text-sm text-gray-500">crédits</span>
+                      <span className="text-sm text-muted-foreground">crédits</span>
                     </div>
                   </div>
                 </div>
 
                 {/* User Credits */}
                 {user && (
-                  <div className="bg-gray-50 rounded-lg p-3">
+                  <div className="bg-surface rounded-lg p-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Vos crédits</span>
+                      <span className="text-sm text-muted-foreground">Vos crédits</span>
                       <span className="font-semibold">{user.credits} crédits</span>
                     </div>
                   </div>
@@ -538,7 +540,7 @@ export default function CarpoolDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {confirmStep === 1 ? (
-                <div className="space-y-2 text-gray-700">
+                <div className="space-y-2 text-darker">
                   <p>
                     <strong>
                       {carpool.departure} → {carpool.destination}
@@ -552,7 +554,7 @@ export default function CarpoolDetailPage() {
                   </p>
                 </div>
               ) : (
-                <p className="text-gray-700">
+                <p className="text-darker">
                   Vous allez utiliser <strong>{carpool.platformPrice} crédits</strong>. Il vous restera{" "}
                   {user.credits - carpool.platformPrice} crédits. Confirmez-vous votre participation ?
                 </p>
