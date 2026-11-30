@@ -2,9 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+  DashboardHeader,
+  DashboardShell,
+  Section,
+  StatCard,
+  EmptyState,
+} from "@/components/dashboard";
 import {
   Star,
   CheckCircle,
@@ -13,8 +19,8 @@ import {
   MapPin,
   User,
   MessageSquare,
-  Shield,
   AlertTriangle,
+  ArrowRight,
 } from "lucide-react";
 
 interface PendingReview {
@@ -61,7 +67,6 @@ export default function EmployeePage() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-
 
   const fetchPendingReviews = useCallback(async () => {
     try {
@@ -212,7 +217,7 @@ export default function EmployeePage() {
   if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-surface py-8 px-4 flex items-center justify-center">
-        <p className="text-gray-600">Chargement...</p>
+        <p className="text-muted-foreground">Chargement...</p>
       </div>
     );
   }
@@ -222,219 +227,156 @@ export default function EmployeePage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface py-8 px-4">
-      <div className="container mx-auto max-w-6xl">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Shield className="h-8 w-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900">Espace Employé</h1>
-          </div>
-          <p className="text-gray-600">Modération des avis et suivi des trajets signalés</p>
-        </div>
+    <DashboardShell>
+      <DashboardHeader
+        eyebrow="Espace employé"
+        title={`Bonjour ${user.pseudo}`}
+        subtitle="Modérez les avis des passagers et suivez les trajets qui se sont mal passés."
+      />
 
-        {/* Stats */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Avis en attente</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-blue-600">{reviews.length}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Trajets signalés</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-red-600">{incidents.length}</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Reported trips (US12) */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
-              Trajets qui se sont mal passés
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {incidents.length > 0 ? (
-              <div className="space-y-4">
-                {incidents.map((incident) => (
-                  <Card key={incident.id} className="border-l-4 border-l-red-600">
-                    <CardContent className="pt-6 space-y-4">
-                      <div className="flex items-start justify-between gap-4 flex-wrap">
-                        <div>
-                          <p className="text-sm text-gray-500">Trajet n° {incident.carpoolId}</p>
-                          <p className="font-semibold text-lg flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-red-600" />
-                            {incident.departure} → {incident.destination}
-                          </p>
-                          <p className="text-sm text-gray-600 flex items-center gap-2">
-                            <Calendar className="h-4 w-4" />
-                            {new Date(incident.departureDate).toLocaleDateString("fr-FR")} · départ{" "}
-                            {incident.departureTime} · arrivée {incident.arrivalTime}
-                          </p>
-                        </div>
-                        <p className="text-xs text-gray-500">
-                          Signalé le {new Date(incident.reportedAt).toLocaleDateString("fr-FR")}
-                        </p>
-                      </div>
-                      <div className="grid md:grid-cols-2 gap-4 text-sm">
-                        <div className="flex items-center gap-2 text-gray-600">
-                          <User className="h-4 w-4" />
-                          <span>
-                            <strong>Passager :</strong> {incident.passenger.pseudo} ({incident.passenger.email})
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-gray-600">
-                          <User className="h-4 w-4" />
-                          <span>
-                            <strong>Chauffeur :</strong> {incident.driver.pseudo} ({incident.driver.email})
-                          </span>
-                        </div>
-                      </div>
-                      {incident.comment && (
-                        <p className="text-gray-700 bg-red-50 rounded-lg p-3">{incident.comment}</p>
-                      )}
-                      <div className="pt-4 border-t border-gray-200">
-                        <Button
-                          size="sm"
-                          onClick={() => handleResolve(incident.id)}
-                          disabled={actionLoading === incident.id}
-                        >
-                          <CheckCircle className="h-4 w-4 mr-2" />
-                          {actionLoading === incident.id ? "Traitement..." : "Marquer comme réglé"}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <AlertTriangle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">Aucun trajet signalé</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Pending Reviews */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-blue-600" />
-              Avis à modérer
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {reviews.length > 0 ? (
-              <div className="space-y-4">
-                {reviews.map((review) => (
-                  <Card key={review.id} className="border-l-4 border-l-blue-600">
-                    <CardContent className="pt-6">
-                      <div className="space-y-4">
-                        {/* Review Header */}
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              {[...new Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`h-5 w-5 ${
-                                    i < review.rating
-                                      ? "fill-yellow-400 text-yellow-400"
-                                      : "text-gray-300"
-                                  }`}
-                                />
-                              ))}
-                              <span className="text-sm text-gray-500 ml-2">
-                                {new Date(review.createdAt).toLocaleDateString("fr-FR", {
-                                  day: "numeric",
-                                  month: "long",
-                                  year: "numeric",
-                                })}
-                              </span>
-                            </div>
-                            <p className="text-gray-700 mb-4">{review.comment}</p>
-                          </div>
-                        </div>
-
-                        {/* Trip and Users Info */}
-                        <div className="grid md:grid-cols-2 gap-4 text-sm">
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <User className="h-4 w-4" />
-                              <span>
-                                <strong>Auteur:</strong> {review.reviewer.pseudo} ({review.reviewer.email})
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <User className="h-4 w-4" />
-                              <span>
-                                <strong>Évalué:</strong> {review.reviewed.pseudo} ({review.reviewed.email})
-                              </span>
-                            </div>
-                          </div>
-                          {review.carpool && (
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <MapPin className="h-4 w-4" />
-                              <span>
-                                {review.carpool.departure} → {review.carpool.destination}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <Calendar className="h-4 w-4" />
-                              <span>
-                                {new Date(review.carpool.departureDate).toLocaleDateString("fr-FR")}
-                              </span>
-                            </div>
-                          </div>
-                          )}
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex gap-2 pt-4 border-t border-gray-200">
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => handleApprove(review.id)}
-                            disabled={actionLoading === review.id}
-                          >
-                            <CheckCircle className="h-4 w-4 mr-2" />
-                            {actionLoading === review.id ? "Traitement..." : "Approuver"}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-red-600 hover:text-red-700"
-                            onClick={() => handleReject(review.id)}
-                            disabled={actionLoading === review.id}
-                          >
-                            <XCircle className="h-4 w-4 mr-2" />
-                            {actionLoading === review.id ? "Traitement..." : "Rejeter"}
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <MessageSquare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">Aucun avis en attente de modération</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <StatCard icon={MessageSquare} label="Avis en attente" value={reviews.length} />
+        <StatCard
+          icon={AlertTriangle}
+          label="Trajets signalés"
+          value={incidents.length}
+          tone="red"
+        />
       </div>
-    </div>
+
+      {/* Reported trips (US12) */}
+      <Section icon={AlertTriangle} title="Trajets qui se sont mal passés">
+        {incidents.length > 0 ? (
+          <ul className="space-y-4">
+            {incidents.map((incident) => (
+              <li key={incident.id} className="rounded-lg border border-border p-4 md:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="flex items-center gap-2 font-heading text-lg font-semibold text-darker">
+                      {incident.departure}
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                      {incident.destination}
+                    </p>
+                    <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar className="h-4 w-4" />
+                      {new Date(incident.departureDate).toLocaleDateString("fr-FR")} ·{" "}
+                      {incident.departureTime} → {incident.arrivalTime}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-700">
+                    Signalé le {new Date(incident.reportedAt).toLocaleDateString("fr-FR")}
+                  </span>
+                </div>
+                <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                  <p className="flex items-center gap-2 text-muted-foreground">
+                    <User className="h-4 w-4 shrink-0" />
+                    <span>
+                      <span className="font-medium text-darker">Passager :</span>{" "}
+                      {incident.passenger.pseudo} · {incident.passenger.email}
+                    </span>
+                  </p>
+                  <p className="flex items-center gap-2 text-muted-foreground">
+                    <User className="h-4 w-4 shrink-0" />
+                    <span>
+                      <span className="font-medium text-darker">Chauffeur :</span>{" "}
+                      {incident.driver.pseudo} · {incident.driver.email}
+                    </span>
+                  </p>
+                </div>
+                {incident.comment && (
+                  <p className="mt-4 rounded-lg bg-surface p-3 text-sm text-darker">
+                    « {incident.comment} »
+                  </p>
+                )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <p className="text-xs text-muted-foreground">Trajet n° {incident.carpoolId}</p>
+                  <Button
+                    size="sm"
+                    onClick={() => handleResolve(incident.id)}
+                    disabled={actionLoading === incident.id}
+                  >
+                    <CheckCircle className="h-4 w-4" />
+                    {actionLoading === incident.id ? "Traitement..." : "Marquer comme réglé"}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon={AlertTriangle} text="Aucun trajet signalé" />
+        )}
+      </Section>
+
+      {/* Pending Reviews */}
+      <Section icon={MessageSquare} title="Avis à modérer">
+        {reviews.length > 0 ? (
+          <ul className="space-y-4">
+            {reviews.map((review) => (
+              <li key={review.id} className="rounded-lg border border-border p-4 md:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-1" aria-label={`${review.rating} sur 5`}>
+                    {[...new Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-4 w-4 ${i < review.rating ? "fill-amber-400 text-amber-400" : "text-border"}`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(review.createdAt).toLocaleDateString("fr-FR", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                <p className="mt-3 text-darker">« {review.comment} »</p>
+
+                <div className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                  <p className="flex items-center gap-2">
+                    <User className="h-4 w-4 shrink-0" />
+                    <span>
+                      <span className="font-medium text-darker">{review.reviewer.pseudo}</span> a
+                      évalué{" "}
+                      <span className="font-medium text-darker">{review.reviewed.pseudo}</span>
+                    </span>
+                  </p>
+                  {review.carpool && (
+                    <p className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 shrink-0" />
+                      {review.carpool.departure} → {review.carpool.destination} ·{" "}
+                      {new Date(review.carpool.departureDate).toLocaleDateString("fr-FR")}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
+                  <Button
+                    size="sm"
+                    onClick={() => handleApprove(review.id)}
+                    disabled={actionLoading === review.id}
+                  >
+                    <CheckCircle className="h-4 w-4" />
+                    {actionLoading === review.id ? "Traitement..." : "Approuver"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-red-600 hover:text-red-700"
+                    onClick={() => handleReject(review.id)}
+                    disabled={actionLoading === review.id}
+                  >
+                    <XCircle className="h-4 w-4" />
+                    {actionLoading === review.id ? "Traitement..." : "Rejeter"}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon={MessageSquare} text="Aucun avis en attente de modération" />
+        )}
+      </Section>
+    </DashboardShell>
   );
 }
