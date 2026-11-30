@@ -3,10 +3,85 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import {
+  DashboardHeader,
+  DashboardShell,
+  Section,
+  StatCard,
+  StatusBadge,
+  EmptyState,
+} from "@/components/dashboard";
+import { ROLE_LABELS } from "@/lib/roles";
+import {
+  Users,
+  Car,
+  CircleCheck,
+  Navigation,
+  CalendarCheck,
+  Coins,
+  BarChart3,
+  UserPlus,
+  ShieldCheck,
+} from "lucide-react";
+
+/** Simple bar chart drawn with CSS: one column per day. */
+function BarChart({
+  data,
+  color,
+  unit,
+}: {
+  data: Array<{ date: string; value: number }>;
+  color: string;
+  unit: string;
+}) {
+  if (data.length === 0) {
+    return <EmptyState icon={BarChart3} text="Aucune donnée disponible" />;
+  }
+  const max = Math.max(...data.map((d) => d.value), 1);
+  const total = data.reduce((sum, d) => sum + d.value, 0);
+  return (
+    <div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Total sur la période :{" "}
+        <span className="font-semibold text-darker">
+          {total} {unit}
+        </span>
+      </p>
+      <div
+        className="flex h-48 items-end gap-1"
+        role="img"
+        aria-label={`Graphique, total ${total} ${unit}`}
+      >
+        {data.map((d) => (
+          <div key={d.date} className="group relative flex h-full flex-1 items-end">
+            <div
+              className={`w-full rounded-t-sm ${color} transition-opacity group-hover:opacity-80`}
+              style={{ height: `${Math.max((d.value / max) * 100, 2)}%` }}
+            />
+            <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-darker px-2 py-0.5 text-xs text-white group-hover:block">
+              {new Date(d.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} ·{" "}
+              {d.value}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex justify-between text-xs text-muted-foreground">
+        <span>
+          {new Date(data[0].date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
+        </span>
+        <span>
+          {new Date(data[data.length - 1].date).toLocaleDateString("fr-FR", {
+            day: "numeric",
+            month: "short",
+          })}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 interface Analytics {
   stats: {
@@ -46,7 +121,6 @@ export default function AdminPage() {
     password: "",
   });
   const [employeeErrors, setEmployeeErrors] = useState<Record<string, string>>({});
-
 
   const fetchAnalytics = useCallback(async () => {
     if (!token) return;
@@ -163,357 +237,227 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-sky-100">
-        <p className="text-primary text-lg">Chargement...</p>
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <p className="text-muted-foreground">Chargement...</p>
       </div>
     );
   }
 
   if (!analytics) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-sky-100">
+      <div className="min-h-screen flex items-center justify-center bg-surface">
         <p className="text-red-600">Erreur lors du chargement des données</p>
       </div>
     );
   }
 
+  const fieldError = (name: string) =>
+    employeeErrors[name] ? (
+      <p className="text-red-600 text-sm mt-1">{employeeErrors[name]}</p>
+    ) : null;
+
+  const userActions = (u: Analytics["recentUsers"][number]) =>
+    u.role !== "ADMIN" && (
+      <Button
+        size="sm"
+        variant={u.suspended ? "outline" : "ghost"}
+        onClick={() => handleSuspendUser(u.id, !u.suspended)}
+        disabled={actionLoading === `suspend-${u.id}`}
+        className={u.suspended ? "" : "text-red-600 hover:bg-red-50 hover:text-red-700"}
+      >
+        {actionLoading === `suspend-${u.id}`
+          ? "..."
+          : u.suspended
+            ? "Lever la suspension"
+            : "Suspendre"}
+      </Button>
+    );
+
+  const roleTone = (role: string) =>
+    role === "ADMIN" ? "red" : role === "EMPLOYEE" ? "primary" : "neutral";
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-sky-100 py-12 px-4">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-primary mb-2">
-            Espace Administrateur
-          </h1>
-          <p className="text-gray-700">
-            Gestion de la plateforme EcoRide
+    <DashboardShell>
+      <DashboardHeader
+        eyebrow="Administration"
+        title="Espace administrateur"
+        subtitle="Suivez l'activité de la plateforme, gérez les comptes et l'équipe."
+      >
+        <div className="rounded-xl bg-white/10 px-5 py-3">
+          <p className="text-xs text-white/70">Crédits gagnés par la plateforme</p>
+          <p className="font-heading text-2xl font-bold text-white">
+            {analytics.stats.totalCredits}
           </p>
         </div>
+      </DashboardHeader>
 
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          <Card className="p-6 bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Total Utilisateurs</p>
-                <p className="text-3xl font-bold text-primary">
-                  {analytics.stats.totalUsers}
-                </p>
-              </div>
-              <div className="text-4xl">👥</div>
-            </div>
-          </Card>
-
-          <Card className="p-6 bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Total Covoiturages</p>
-                <p className="text-3xl font-bold text-primary">
-                  {analytics.stats.totalCarpools}
-                </p>
-              </div>
-              <div className="text-4xl">🚗</div>
-            </div>
-          </Card>
-
-          <Card className="p-6 bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Trajets Complétés</p>
-                <p className="text-3xl font-bold text-primary">
-                  {analytics.stats.completedTrips}
-                </p>
-              </div>
-              <div className="text-4xl">✓</div>
-            </div>
-          </Card>
-
-          <Card className="p-6 bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Trajets Actifs</p>
-                <p className="text-3xl font-bold text-primary">
-                  {analytics.stats.activeTrips}
-                </p>
-              </div>
-              <div className="text-4xl">🚦</div>
-            </div>
-          </Card>
-
-          <Card className="p-6 bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Réservations</p>
-                <p className="text-3xl font-bold text-primary">
-                  {analytics.stats.totalBookings}
-                </p>
-              </div>
-              <div className="text-4xl">📅</div>
-            </div>
-          </Card>
-
-          <Card className="p-6 bg-gradient-to-br from-accent-amber to-orange-600 shadow-lg hover:shadow-xl transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-orange-100 mb-1">Total Crédits Plateforme</p>
-                <p className="text-3xl font-bold text-white">
-                  {analytics.stats.totalCredits} crédits
-                </p>
-              </div>
-              <div className="text-4xl">💰</div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Carpools per day chart */}
-          <Card className="p-6 bg-white shadow-lg">
-            <h3 className="text-xl font-semibold text-primary mb-4">
-              Covoiturages par jour (30 derniers jours)
-            </h3>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {analytics.charts.carpoolsByDay.length > 0 ? (
-                analytics.charts.carpoolsByDay.map((item, index) => (
-                  <div key={index} className="flex items-center gap-3">
-                    <span className="text-sm text-gray-600 w-24">
-                      {new Date(item.date).toLocaleDateString("fr-FR")}
-                    </span>
-                    <div className="flex-1 bg-gray-200 rounded-full h-6 relative overflow-hidden">
-                      <div
-                        className="bg-primary h-full rounded-full flex items-center justify-end pr-2"
-                        style={{
-                          width: `${Math.min(
-                            (item.count /
-                              Math.max(
-                                ...analytics.charts.carpoolsByDay.map((d) => d.count)
-                              )) *
-                              100,
-                            100
-                          )}%`,
-                        }}
-                      >
-                        <span className="text-white text-xs font-semibold">
-                          {item.count}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-gray-500 text-center py-8">
-                  Aucune donnée disponible
-                </p>
-              )}
-            </div>
-          </Card>
-
-          {/* Credits per day chart */}
-          <Card className="p-6 bg-white shadow-lg">
-            <h3 className="text-xl font-semibold text-primary mb-4">
-              Crédits gagnés par la plateforme par jour (30 derniers jours)
-            </h3>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {analytics.charts.creditsPerDay.length > 0 ? (
-                analytics.charts.creditsPerDay.map((item, index) => (
-                  <div key={index} className="flex items-center gap-3">
-                    <span className="text-sm text-gray-600 w-24">
-                      {new Date(item.date).toLocaleDateString("fr-FR")}
-                    </span>
-                    <div className="flex-1 bg-gray-200 rounded-full h-6 relative overflow-hidden">
-                      <div
-                        className="bg-accent-amber h-full rounded-full flex items-center justify-end pr-2"
-                        style={{
-                          width: `${Math.min(
-                            (item.total /
-                              Math.max(
-                                ...analytics.charts.creditsPerDay.map((d) => d.total)
-                              )) *
-                              100,
-                            100
-                          )}%`,
-                        }}
-                      >
-                        <span className="text-white text-xs font-semibold">
-                          {item.total} crédits
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-gray-500 text-center py-8">
-                  Aucune donnée disponible
-                </p>
-              )}
-            </div>
-          </Card>
-        </div>
-
-        {/* Employee Creation Form */}
-        <Card className="p-6 bg-white shadow-lg mb-8">
-          <h3 className="text-xl font-semibold text-primary mb-4">
-            Créer un compte employé
-          </h3>
-          <form onSubmit={handleCreateEmployee} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={employeeForm.email}
-                  onChange={(e) =>
-                    setEmployeeForm({ ...employeeForm, email: e.target.value })
-                  }
-                  className={employeeErrors.email ? "border-red-500" : ""}
-                  disabled={actionLoading === "create-employee"}
-                />
-                {employeeErrors.email && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {employeeErrors.email}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label htmlFor="pseudo">Pseudo</Label>
-                <Input
-                  id="pseudo"
-                  type="text"
-                  value={employeeForm.pseudo}
-                  onChange={(e) =>
-                    setEmployeeForm({ ...employeeForm, pseudo: e.target.value })
-                  }
-                  className={employeeErrors.pseudo ? "border-red-500" : ""}
-                  disabled={actionLoading === "create-employee"}
-                />
-                {employeeErrors.pseudo && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {employeeErrors.pseudo}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label htmlFor="password">Mot de passe</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={employeeForm.password}
-                  onChange={(e) =>
-                    setEmployeeForm({ ...employeeForm, password: e.target.value })
-                  }
-                  className={employeeErrors.password ? "border-red-500" : ""}
-                  disabled={actionLoading === "create-employee"}
-                />
-                {employeeErrors.password && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {employeeErrors.password}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={actionLoading === "create-employee"}
-            >
-              {actionLoading === "create-employee"
-                ? "Création en cours..."
-                : "Créer un employé"}
-            </Button>
-          </form>
-        </Card>
-
-        {/* Recent Users / User Management */}
-        <Card className="p-6 bg-white shadow-lg">
-          <h3 className="text-xl font-semibold text-primary mb-4">
-            Gestion des utilisateurs (derniers inscrits)
-          </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b-2 border-gray-200">
-                  <th className="text-left py-3 px-2 text-sm font-semibold text-gray-700">
-                    Pseudo
-                  </th>
-                  <th className="text-left py-3 px-2 text-sm font-semibold text-gray-700">
-                    Email
-                  </th>
-                  <th className="text-left py-3 px-2 text-sm font-semibold text-gray-700">
-                    Rôle
-                  </th>
-                  <th className="text-left py-3 px-2 text-sm font-semibold text-gray-700">
-                    Crédits
-                  </th>
-                  <th className="text-left py-3 px-2 text-sm font-semibold text-gray-700">
-                    Statut
-                  </th>
-                  <th className="text-left py-3 px-2 text-sm font-semibold text-gray-700">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {analytics.recentUsers.map((user) => (
-                  <tr key={user.id} className="border-b border-gray-100 hover:bg-surface">
-                    <td className="py-3 px-2 text-sm">{user.pseudo}</td>
-                    <td className="py-3 px-2 text-sm text-gray-600">{user.email}</td>
-                    <td className="py-3 px-2 text-sm">
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          user.role === "ADMIN"
-                            ? "bg-purple-100 text-purple-800"
-                            : user.role === "EMPLOYEE"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-gray-100 text-gray-800"
-                        }`}
-                      >
-                        {user.role}
-                      </span>
-                    </td>
-                    <td className="py-3 px-2 text-sm">{user.credits} crédits</td>
-                    <td className="py-3 px-2 text-sm">
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          user.suspended
-                            ? "bg-red-100 text-red-800"
-                            : "bg-green-100 text-green-800"
-                        }`}
-                      >
-                        {user.suspended ? "Suspendu" : "Actif"}
-                      </span>
-                    </td>
-                    <td className="py-3 px-2 text-sm">
-                      {user.role !== "ADMIN" && (
-                        <Button
-                          size="sm"
-                          variant={user.suspended ? "default" : "destructive"}
-                          onClick={() =>
-                            handleSuspendUser(user.id, !user.suspended)
-                          }
-                          disabled={actionLoading === `suspend-${user.id}`}
-                          className={
-                            user.suspended
-                              ? "bg-green-600 hover:bg-green-700"
-                              : ""
-                          }
-                        >
-                          {actionLoading === `suspend-${user.id}`
-                            ? "..."
-                            : user.suspended
-                            ? "Lever la suspension"
-                            : "Suspendre"}
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+      {/* Statistics */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <StatCard icon={Users} label="Utilisateurs" value={analytics.stats.totalUsers} />
+        <StatCard icon={Car} label="Covoiturages" value={analytics.stats.totalCarpools} />
+        <StatCard icon={CalendarCheck} label="Réservations" value={analytics.stats.totalBookings} />
+        <StatCard
+          icon={Navigation}
+          label="Trajets en cours"
+          value={analytics.stats.activeTrips}
+          tone="amber"
+        />
+        <StatCard
+          icon={CircleCheck}
+          label="Trajets terminés"
+          value={analytics.stats.completedTrips}
+          tone="green"
+        />
+        <StatCard
+          icon={Coins}
+          label="Crédits plateforme"
+          value={analytics.stats.totalCredits}
+          tone="amber"
+        />
       </div>
-    </div>
+
+      {/* Charts */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Section icon={BarChart3} title="Covoiturages par jour">
+          <BarChart
+            data={analytics.charts.carpoolsByDay.map((d) => ({ date: d.date, value: d.count }))}
+            color="bg-primary"
+            unit="covoiturages"
+          />
+        </Section>
+        <Section icon={Coins} title="Crédits gagnés par jour">
+          <BarChart
+            data={analytics.charts.creditsPerDay.map((d) => ({ date: d.date, value: d.total }))}
+            color="bg-accent-amber"
+            unit="crédits"
+          />
+        </Section>
+      </div>
+
+      {/* Users */}
+      <Section icon={ShieldCheck} title="Gestion des utilisateurs">
+        {/* Table on large screens */}
+        <div className="hidden overflow-x-auto md:block">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <th className="py-3 pr-2 font-semibold">Utilisateur</th>
+                <th className="px-2 py-3 font-semibold">Rôle</th>
+                <th className="px-2 py-3 font-semibold">Crédits</th>
+                <th className="px-2 py-3 font-semibold">Statut</th>
+                <th className="py-3 pl-2 text-right font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {analytics.recentUsers.map((u) => (
+                <tr key={u.id} className="border-b border-border last:border-0 hover:bg-surface">
+                  <td className="py-3 pr-2">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+                        {u.pseudo.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-medium text-darker">{u.pseudo}</p>
+                        <p className="text-xs text-muted-foreground">{u.email}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-2 py-3">
+                    <StatusBadge tone={roleTone(u.role)}>
+                      {ROLE_LABELS[u.role] ?? u.role}
+                    </StatusBadge>
+                  </td>
+                  <td className="px-2 py-3 text-darker">{u.credits}</td>
+                  <td className="px-2 py-3">
+                    <StatusBadge tone={u.suspended ? "red" : "green"}>
+                      {u.suspended ? "Suspendu" : "Actif"}
+                    </StatusBadge>
+                  </td>
+                  <td className="py-3 pl-2 text-right">{userActions(u)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Cards on mobile */}
+        <ul className="space-y-3 md:hidden">
+          {analytics.recentUsers.map((u) => (
+            <li key={u.id} className="rounded-lg border border-border p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+                  {u.pseudo.charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-darker">{u.pseudo}</p>
+                  <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <StatusBadge tone={roleTone(u.role)}>{ROLE_LABELS[u.role] ?? u.role}</StatusBadge>
+                <StatusBadge tone={u.suspended ? "red" : "green"}>
+                  {u.suspended ? "Suspendu" : "Actif"}
+                </StatusBadge>
+                <StatusBadge>{u.credits} crédits</StatusBadge>
+                <span className="ml-auto">{userActions(u)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* Employee creation */}
+      <Section icon={UserPlus} title="Créer un compte employé">
+        <form
+          onSubmit={handleCreateEmployee}
+          className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_1fr_1fr_auto]"
+        >
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              value={employeeForm.email}
+              onChange={(e) => setEmployeeForm({ ...employeeForm, email: e.target.value })}
+              aria-invalid={!!employeeErrors.email}
+              disabled={actionLoading === "create-employee"}
+            />
+            {fieldError("email")}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="pseudo">Pseudo</Label>
+            <Input
+              id="pseudo"
+              type="text"
+              value={employeeForm.pseudo}
+              onChange={(e) => setEmployeeForm({ ...employeeForm, pseudo: e.target.value })}
+              aria-invalid={!!employeeErrors.pseudo}
+              disabled={actionLoading === "create-employee"}
+            />
+            {fieldError("pseudo")}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">Mot de passe</Label>
+            <Input
+              id="password"
+              type="password"
+              value={employeeForm.password}
+              onChange={(e) => setEmployeeForm({ ...employeeForm, password: e.target.value })}
+              aria-invalid={!!employeeErrors.password}
+              disabled={actionLoading === "create-employee"}
+            />
+            {fieldError("password")}
+          </div>
+          <Button
+            type="submit"
+            className="md:mt-[22px]"
+            disabled={actionLoading === "create-employee"}
+          >
+            <UserPlus className="h-4 w-4" />
+            {actionLoading === "create-employee" ? "Création..." : "Créer"}
+          </Button>
+        </form>
+      </Section>
+    </DashboardShell>
   );
 }
