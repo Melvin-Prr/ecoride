@@ -65,8 +65,8 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
 
   if (booking.validation === "PENDING") {
     return (
-      <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-4 space-y-3">
-        <p className="font-medium text-gray-900">Le trajet est terminé. Comment s&apos;est-il passé ?</p>
+      <div className="mt-4 rounded-lg border border-accent bg-accent p-4 space-y-3">
+        <p className="font-medium text-darker">Le trajet est terminé. Comment s&apos;est-il passé ?</p>
         {mode === "choice" ? (
           <div className="flex gap-2 flex-wrap">
             <Button
@@ -84,7 +84,7 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
           </div>
         ) : (
           <div className="space-y-2">
-            <label htmlFor={`report-${booking.id}`} className="text-sm text-gray-700">
+            <label htmlFor={`report-${booking.id}`} className="text-sm text-darker">
               Décrivez le problème. Un employé contactera le chauffeur avant que ses crédits soient versés.
             </label>
             <textarea
@@ -93,7 +93,7 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
               onChange={(e) => setComment(e.target.value)}
               rows={3}
               maxLength={1000}
-              className="w-full rounded-md border border-gray-300 p-2 text-sm bg-white"
+              className="w-full rounded-md border border-border p-2 text-sm bg-white"
             />
             <div className="flex gap-2">
               <Button
@@ -123,15 +123,15 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
       : "Le problème signalé a été traité par notre équipe.";
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-200 bg-surface p-4 space-y-3">
-      <p className="text-sm text-gray-700">{statusLine}</p>
+    <div className="mt-4 rounded-lg border border-border bg-surface p-4 space-y-3">
+      <p className="text-sm text-darker">{statusLine}</p>
       {booking.review ? (
-        <p className="text-sm text-gray-700">
+        <p className="text-sm text-darker">
           Votre avis ({booking.review.rating}/5) est {REVIEW_STATUS_LABELS[booking.review.status]}.
         </p>
       ) : (
         <div className="space-y-2">
-          <p className="font-medium text-gray-900">Laisser un avis sur le chauffeur</p>
+          <p className="font-medium text-darker">Laisser un avis sur le chauffeur</p>
           <div className="flex gap-1" role="radiogroup" aria-label="Note">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
@@ -143,7 +143,7 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
                 onClick={() => setRating(value)}
               >
                 <Star
-                  className={`h-6 w-6 ${value <= rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}`}
+                  className={`h-6 w-6 ${value <= rating ? "fill-amber-400 text-amber-400" : "text-border"}`}
                 />
               </button>
             ))}
@@ -155,7 +155,7 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
             onChange={(e) => setReviewText(e.target.value)}
             rows={3}
             maxLength={1000}
-            className="w-full rounded-md border border-gray-300 p-2 text-sm bg-white"
+            className="w-full rounded-md border border-border p-2 text-sm bg-white"
           />
           <Button
             size="sm"

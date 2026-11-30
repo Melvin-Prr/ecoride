@@ -2,25 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  User,
-  Mail,
-  Coins,
-  Car,
-  Calendar,
-  MapPin,
-  Clock,
-  Users,
-  ArrowRight,
-  UserCog,
-} from "lucide-react";
+import { User, Coins, Star, Search, Car, Calendar, Clock, Users, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import DriverSettings from "@/components/DriverSettings";
 import TripFeedback, { FeedbackBooking } from "@/components/TripFeedback";
 import { ROLE_LABELS, canDrive } from "@/lib/roles";
+import { DashboardShell, StatCard, EmptyState, StatusBadge } from "@/components/dashboard";
 
 type CarpoolStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
@@ -54,6 +43,47 @@ interface ProfileData {
   bookings: ProfileBooking[];
   carpools: ProfileCarpool[];
   reviewsCount: number;
+}
+
+function TripHeader({
+  departure,
+  destination,
+  date,
+  time,
+  badge,
+}: {
+  departure: string;
+  destination: string;
+  date: string;
+  time: string;
+  badge: { label: string; tone: "red" | "green" | "amber" | "primary" | "neutral" };
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p className="flex flex-wrap items-center gap-2 font-heading text-lg font-semibold text-darker">
+          {departure}
+          <ArrowRight className="h-4 w-4 text-muted-foreground" />
+          {destination}
+        </p>
+        <p className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Calendar className="h-4 w-4" />
+            {new Date(date).toLocaleDateString("fr-FR", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+            })}
+          </span>
+          <span className="flex items-center gap-1">
+            <Clock className="h-4 w-4" />
+            {time}
+          </span>
+        </p>
+      </div>
+      <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
+    </div>
+  );
 }
 
 export default function ProfilePage() {
@@ -98,7 +128,11 @@ export default function ProfilePage() {
   }, [user, token, authLoading, router, fetchProfileData]);
 
   const handleCancelBooking = async (bookingId: string) => {
-    if (!confirm("Êtes-vous sûr de vouloir annuler cette réservation ? Vos crédits seront remboursés.")) {
+    if (
+      !confirm(
+        "Êtes-vous sûr de vouloir annuler cette réservation ? Vos crédits seront remboursés."
+      )
+    ) {
       return;
     }
 
@@ -114,7 +148,9 @@ export default function ProfilePage() {
       const data = await response.json();
 
       if (response.ok) {
-        alert(`Réservation annulée avec succès. ${data.data.refundedCredits} crédits ont été remboursés.`);
+        alert(
+          `Réservation annulée avec succès. ${data.data.refundedCredits} crédits ont été remboursés.`
+        );
         // Refresh profile data
         fetchProfileData();
       } else {
@@ -195,7 +231,11 @@ export default function ProfilePage() {
   };
 
   const handleCompleteTrip = async (carpoolId: string) => {
-    if (!confirm("Confirmer l'arrivée à destination ? Vos crédits seront versés quand les passagers auront validé le trajet.")) {
+    if (
+      !confirm(
+        "Confirmer l'arrivée à destination ? Vos crédits seront versés quand les passagers auront validé le trajet."
+      )
+    ) {
       return;
     }
 
@@ -228,7 +268,7 @@ export default function ProfilePage() {
   if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-surface py-8 px-4 flex items-center justify-center">
-        <p className="text-gray-600">Chargement...</p>
+        <p className="text-muted-foreground">Chargement...</p>
       </div>
     );
   }
@@ -237,334 +277,235 @@ export default function ProfilePage() {
     return null;
   }
 
+  const bookingStatus = (booking: ProfileBooking) => {
+    if (booking.status === "CANCELLED") return { label: "Annulé", tone: "red" as const };
+    if (booking.carpool.status === "COMPLETED") return { label: "Terminé", tone: "green" as const };
+    if (booking.carpool.status === "IN_PROGRESS")
+      return { label: "En cours", tone: "amber" as const };
+    if (booking.status === "CONFIRMED") return { label: "Confirmé", tone: "primary" as const };
+    return { label: booking.status, tone: "neutral" as const };
+  };
+
+  const carpoolStatus = (status: CarpoolStatus) =>
+    status === "PENDING"
+      ? { label: "À venir", tone: "primary" as const }
+      : status === "IN_PROGRESS"
+        ? { label: "En cours", tone: "amber" as const }
+        : status === "COMPLETED"
+          ? { label: "Terminé", tone: "green" as const }
+          : { label: "Annulé", tone: "red" as const };
+
   return (
-    <div className="min-h-screen bg-surface py-8 px-4">
-      <div className="container mx-auto max-w-6xl">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Mon profil</h1>
-          <p className="text-gray-600">Gérez vos informations et consultez votre historique</p>
+    <DashboardShell>
+      {/* Header */}
+      <div className="flex flex-col gap-6 rounded-2xl bg-dark px-6 py-8 text-white md:flex-row md:items-center md:justify-between md:px-10">
+        <div className="flex items-center gap-4">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/10 font-heading text-2xl font-bold text-white">
+            {user.pseudo.charAt(0).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-widest text-sky">Mon espace</p>
+            <h1 className="text-2xl font-bold text-white md:text-3xl">{user.pseudo}</h1>
+            <p className="truncate text-sm text-white/70">
+              {ROLE_LABELS[user.role] ?? user.role} · {user.email}
+            </p>
+          </div>
         </div>
-
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Sidebar - User Info */}
-          <div className="lg:col-span-1 space-y-6">
-            {/* User Card */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-center mb-4">
-                  <div className="h-24 w-24 rounded-full bg-blue-100 flex items-center justify-center">
-                    <User className="h-12 w-12 text-primary" />
-                  </div>
-                </div>
-                <CardTitle className="text-center">{user.pseudo}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-3 text-gray-600">
-                  <Mail className="h-5 w-5" />
-                  <span className="text-sm">{user.email}</span>
-                </div>
-                <div className="flex items-center gap-3 text-gray-600">
-                  <UserCog className="h-5 w-5" />
-                  <span className="text-sm">{ROLE_LABELS[user.role] ?? user.role}</span>
-                </div>
-                <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <Coins className="h-6 w-6 text-accent-amber" />
-                    <span className="font-medium text-gray-700">Crédits</span>
-                  </div>
-                  <span className="text-2xl font-bold text-accent-amber">{user.credits}</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Stats Card */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Statistiques</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Réservations</span>
-                  <span className="font-semibold">{profileData.bookings.length}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Trajets proposés</span>
-                  <span className="font-semibold">{profileData.carpools.length}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Avis reçus</span>
-                  <span className="font-semibold">{profileData.reviewsCount}</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Quick Actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Actions rapides</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button asChild className="w-full">
-                  <Link href="/covoiturages">
-                    <MapPin className="h-4 w-4 mr-2" />
-                    Chercher un trajet
-                  </Link>
-                </Button>
-                {canDrive(user.role) && (
-                  <Button asChild variant="outline" className="w-full">
-                    <Link href="/create-carpool">
-                      <Car className="h-4 w-4 mr-2" />
-                      Proposer un trajet
-                    </Link>
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="rounded-xl bg-white/10 px-5 py-3">
+            <p className="text-xs text-white/70">Mes crédits</p>
+            <p className="flex items-center gap-2 font-heading text-2xl font-bold text-white">
+              <Coins className="h-5 w-5 text-amber-300" />
+              {user.credits}
+            </p>
           </div>
-
-          {/* Main Content - History */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Role, vehicles and preferences (US8) */}
-            {token && <DriverSettings token={token} role={user.role} onRoleChange={refreshUser} />}
-
-            {/* Tabs */}
-            <Card>
-              <CardHeader>
-                <div className="flex gap-4 border-b border-gray-200">
-                  <button
-                    onClick={() => setActiveTab("bookings")}
-                    className={`pb-3 px-2 font-medium transition relative ${
-                      activeTab === "bookings"
-                        ? "text-primary"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    Mes réservations
-                    {activeTab === "bookings" && (
-                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                    )}
-                  </button>
-                  <button
-                    onClick={() => setActiveTab("carpools")}
-                    className={`pb-3 px-2 font-medium transition relative ${
-                      activeTab === "carpools"
-                        ? "text-primary"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    Mes trajets proposés
-                    {activeTab === "carpools" && (
-                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                    )}
-                  </button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {activeTab === "bookings" ? (
-                  <div className="space-y-4">
-                    {profileData.bookings.length > 0 ? (
-                      profileData.bookings.map((booking) => (
-                        <Card key={booking.id} className="border-l-4 border-l-primary">
-                          <CardContent className="pt-6">
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <MapPin className="h-5 w-5 text-primary" />
-                                  <h3 className="font-semibold text-lg">
-                                    {booking.carpool.departure} → {booking.carpool.destination}
-                                  </h3>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3 text-sm text-gray-600">
-                                  <div className="flex items-center gap-2">
-                                    <Calendar className="h-4 w-4" />
-                                    {new Date(booking.carpool.departureDate).toLocaleDateString("fr-FR")}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <Clock className="h-4 w-4" />
-                                    {booking.carpool.departureTime}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <User className="h-4 w-4" />
-                                    Conducteur: {booking.carpool.driver.pseudo}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <Coins className="h-4 w-4" />
-                                    {booking.seats} place{booking.seats > 1 ? "s" : ""} - {booking.seats * booking.carpool.platformPrice} crédits
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="ml-4">
-                                <span
-                                  className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                    booking.status === "CONFIRMED"
-                                      ? "bg-success/10 text-success"
-                                      : booking.status === "CANCELLED"
-                                      ? "bg-red-100 text-red-700"
-                                      : "bg-gray-100 text-gray-700"
-                                  }`}
-                                >
-                                  {booking.status === "CONFIRMED" && booking.carpool.status === "COMPLETED"
-                                    ? "Terminé"
-                                    : booking.status === "CONFIRMED" && booking.carpool.status === "IN_PROGRESS"
-                                    ? "En cours"
-                                    : booking.status === "CONFIRMED"
-                                    ? "Confirmé"
-                                    : booking.status === "CANCELLED"
-                                    ? "Annulé"
-                                    : booking.status}
-                                </span>
-                              </div>
-                            </div>
-                            {token && booking.status === "CONFIRMED" && (
-                              <TripFeedback booking={booking} token={token} onChange={fetchProfileData} />
-                            )}
-                            <div className="flex gap-2">
-                              <Button asChild variant="outline" size="sm">
-                                <Link href={`/covoiturages/${booking.carpool.id}`}>
-                                  Voir détails
-                                  <ArrowRight className="h-4 w-4 ml-2" />
-                                </Link>
-                              </Button>
-                              {booking.status === "CONFIRMED" && booking.carpool.status === "PENDING" && (
-                                <Button 
-                                  variant="outline" 
-                                  size="sm" 
-                                  className="text-red-600 hover:text-red-700"
-                                  onClick={() => handleCancelBooking(booking.id)}
-                                  disabled={actionLoading === booking.id}
-                                >
-                                  {actionLoading === booking.id ? "Annulation..." : "Annuler"}
-                                </Button>
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))
-                    ) : (
-                      <div className="text-center py-12">
-                        <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <p className="text-gray-500 mb-4">Aucune réservation pour le moment</p>
-                        <Button asChild>
-                          <Link href="/covoiturages">Chercher un trajet</Link>
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {profileData.carpools.length > 0 ? (
-                      profileData.carpools.map((carpool) => (
-                        <Card key={carpool.id} className="border-l-4 border-l-blue-600">
-                          <CardContent className="pt-6">
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <MapPin className="h-5 w-5 text-blue-600" />
-                                  <h3 className="font-semibold text-lg">
-                                    {carpool.departure} → {carpool.destination}
-                                  </h3>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3 text-sm text-gray-600">
-                                  <div className="flex items-center gap-2">
-                                    <Calendar className="h-4 w-4" />
-                                    {new Date(carpool.departureDate).toLocaleDateString("fr-FR")}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <Clock className="h-4 w-4" />
-                                    {carpool.departureTime}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <Users className="h-4 w-4" />
-                                    {carpool.availableSeats} place{carpool.availableSeats > 1 ? "s" : ""} disponible{carpool.availableSeats > 1 ? "s" : ""}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <Coins className="h-4 w-4" />
-                                    {carpool.platformPrice} crédits
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="ml-4">
-                                <span
-                                  className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                    carpool.status === "PENDING"
-                                      ? "bg-blue-100 text-blue-700"
-                                      : carpool.status === "IN_PROGRESS"
-                                      ? "bg-yellow-100 text-yellow-700"
-                                      : carpool.status === "COMPLETED"
-                                      ? "bg-success/10 text-success"
-                                      : "bg-gray-100 text-gray-700"
-                                  }`}
-                                >
-                                  {carpool.status === "PENDING"
-                                    ? "En attente"
-                                    : carpool.status === "IN_PROGRESS"
-                                    ? "En cours"
-                                    : carpool.status === "COMPLETED"
-                                    ? "Terminé"
-                                    : carpool.status}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="flex gap-2 flex-wrap">
-                              <Button asChild variant="outline" size="sm">
-                                <Link href={`/covoiturages/${carpool.id}`}>
-                                  Voir détails
-                                  <ArrowRight className="h-4 w-4 ml-2" />
-                                </Link>
-                              </Button>
-                              {carpool.status === "PENDING" && (
-                                <>
-                                  <Button
-                                    variant="default"
-                                    size="sm"
-                                    onClick={() => handleStartTrip(carpool.id)}
-                                    disabled={actionLoading === carpool.id}
-                                  >
-                                    {actionLoading === carpool.id ? "Démarrage..." : "Démarrer"}
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-red-600 hover:text-red-700"
-                                    onClick={() => handleCancelCarpool(carpool.id)}
-                                    disabled={actionLoading === carpool.id}
-                                  >
-                                    {actionLoading === carpool.id ? "Annulation..." : "Annuler"}
-                                  </Button>
-                                </>
-                              )}
-                              {carpool.status === "IN_PROGRESS" && (
-                                <Button
-                                  variant="default"
-                                  size="sm"
-                                  className="bg-blue-600 hover:bg-blue-700"
-                                  onClick={() => handleCompleteTrip(carpool.id)}
-                                  disabled={actionLoading === carpool.id}
-                                >
-                                  {actionLoading === carpool.id ? "Finalisation..." : "Arrivée à destination"}
-                                </Button>
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))
-                    ) : (
-                      <div className="text-center py-12">
-                        <Car className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <p className="text-gray-500 mb-4">Aucun trajet proposé pour le moment</p>
-                        <Button asChild>
-                          <Link href="/create-carpool">Proposer un trajet</Link>
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="border-white bg-white text-primary hover:bg-white/90 hover:text-primary"
+          >
+            <Link href="/covoiturages">
+              <Search className="h-4 w-4" />
+              Chercher un trajet
+            </Link>
+          </Button>
+          {canDrive(user.role) && (
+            <Button asChild size="lg" className="bg-white/10 hover:bg-white/20">
+              <Link href="/create-carpool">
+                <Car className="h-4 w-4" />
+                Proposer un trajet
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
-    </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        <StatCard icon={Calendar} label="Réservations" value={profileData.bookings.length} />
+        <StatCard icon={Car} label="Trajets proposés" value={profileData.carpools.length} />
+        <StatCard icon={Star} label="Avis reçus" value={profileData.reviewsCount} tone="amber" />
+      </div>
+
+      {/* Trips */}
+      <section className="rounded-xl border border-border bg-white p-5 md:p-6">
+        <div
+          className="mb-5 grid grid-cols-2 rounded-lg bg-surface p-1 sm:inline-grid"
+          role="tablist"
+          aria-label="Mes trajets"
+        >
+          {(
+            [
+              ["bookings", "Mes réservations"],
+              ["carpools", "Mes trajets proposés"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={activeTab === key}
+              onClick={() => setActiveTab(key)}
+              className={`rounded-md px-4 py-2 text-sm font-medium transition ${
+                activeTab === key
+                  ? "bg-white text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-darker"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === "bookings" ? (
+          profileData.bookings.length > 0 ? (
+            <ul className="space-y-4">
+              {profileData.bookings.map((booking) => (
+                <li key={booking.id} className="rounded-lg border border-border p-4 md:p-5">
+                  <TripHeader
+                    departure={booking.carpool.departure}
+                    destination={booking.carpool.destination}
+                    date={booking.carpool.departureDate}
+                    time={booking.carpool.departureTime}
+                    badge={bookingStatus(booking)}
+                  />
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <StatusBadge>
+                      <User className="mr-1 h-3.5 w-3.5" />
+                      {booking.carpool.driver.pseudo}
+                    </StatusBadge>
+                    <StatusBadge>
+                      <Users className="mr-1 h-3.5 w-3.5" />
+                      {booking.seats} place{booking.seats > 1 ? "s" : ""}
+                    </StatusBadge>
+                    <StatusBadge tone="amber">
+                      {booking.seats * booking.carpool.platformPrice} crédits
+                    </StatusBadge>
+                  </div>
+                  {token && booking.status === "CONFIRMED" && (
+                    <TripFeedback booking={booking} token={token} onChange={fetchProfileData} />
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/covoiturages/${booking.carpool.id}`}>
+                        Voir le détail
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                    {booking.status === "CONFIRMED" && booking.carpool.status === "PENDING" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => handleCancelBooking(booking.id)}
+                        disabled={actionLoading === booking.id}
+                      >
+                        {actionLoading === booking.id ? "Annulation..." : "Annuler"}
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState icon={Calendar} text="Aucune réservation pour le moment">
+              <Button asChild>
+                <Link href="/covoiturages">Chercher un trajet</Link>
+              </Button>
+            </EmptyState>
+          )
+        ) : profileData.carpools.length > 0 ? (
+          <ul className="space-y-4">
+            {profileData.carpools.map((carpool) => (
+              <li key={carpool.id} className="rounded-lg border border-border p-4 md:p-5">
+                <TripHeader
+                  departure={carpool.departure}
+                  destination={carpool.destination}
+                  date={carpool.departureDate}
+                  time={carpool.departureTime}
+                  badge={carpoolStatus(carpool.status)}
+                />
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <StatusBadge>
+                    <Users className="mr-1 h-3.5 w-3.5" />
+                    {carpool.availableSeats} place{carpool.availableSeats > 1 ? "s" : ""} libre
+                    {carpool.availableSeats > 1 ? "s" : ""}
+                  </StatusBadge>
+                  <StatusBadge tone="amber">{carpool.platformPrice} crédits / place</StatusBadge>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/covoiturages/${carpool.id}`}>
+                      Voir le détail
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  {carpool.status === "PENDING" && (
+                    <>
+                      <Button
+                        size="sm"
+                        onClick={() => handleStartTrip(carpool.id)}
+                        disabled={actionLoading === carpool.id}
+                      >
+                        {actionLoading === carpool.id ? "Démarrage..." : "Démarrer"}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => handleCancelCarpool(carpool.id)}
+                        disabled={actionLoading === carpool.id}
+                      >
+                        {actionLoading === carpool.id ? "Annulation..." : "Annuler"}
+                      </Button>
+                    </>
+                  )}
+                  {carpool.status === "IN_PROGRESS" && (
+                    <Button
+                      size="sm"
+                      onClick={() => handleCompleteTrip(carpool.id)}
+                      disabled={actionLoading === carpool.id}
+                    >
+                      {actionLoading === carpool.id ? "Finalisation..." : "Arrivée à destination"}
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon={Car} text="Aucun trajet proposé pour le moment">
+            {canDrive(user.role) && (
+              <Button asChild>
+                <Link href="/create-carpool">Proposer un trajet</Link>
+              </Button>
+            )}
+          </EmptyState>
+        )}
+      </section>
+
+      {/* Role, vehicles and preferences (US8) */}
+      {token && <DriverSettings token={token} role={user.role} onRoleChange={refreshUser} />}
+    </DashboardShell>
   );
 }

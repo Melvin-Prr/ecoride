@@ -242,10 +242,10 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
     label: string;
     icon: React.ReactNode;
   }> = [
-    { key: "smokingAllowed", label: "Fumeurs acceptés", icon: <Cigarette className="h-5 w-5 text-gray-600" /> },
-    { key: "petsAllowed", label: "Animaux acceptés", icon: <Dog className="h-5 w-5 text-gray-600" /> },
-    { key: "musicAllowed", label: "Musique autorisée", icon: <Music className="h-5 w-5 text-gray-600" /> },
-    { key: "talkingAllowed", label: "Discussion bienvenue", icon: <MessageCircle className="h-5 w-5 text-gray-600" /> },
+    { key: "smokingAllowed", label: "Fumeurs acceptés", icon: <Cigarette className="h-5 w-5 text-muted-foreground" /> },
+    { key: "petsAllowed", label: "Animaux acceptés", icon: <Dog className="h-5 w-5 text-muted-foreground" /> },
+    { key: "musicAllowed", label: "Musique autorisée", icon: <Music className="h-5 w-5 text-muted-foreground" /> },
+    { key: "talkingAllowed", label: "Discussion bienvenue", icon: <MessageCircle className="h-5 w-5 text-muted-foreground" /> },
   ];
 
   return (
@@ -264,7 +264,7 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
               <label
                 key={value}
                 className={`flex items-center gap-2 rounded-lg border p-3 cursor-pointer transition ${
-                  selectedRole === value ? "border-primary bg-primary/5" : "border-gray-200 hover:border-gray-300"
+                  selectedRole === value ? "border-primary bg-primary/5" : "border-border hover:border-border"
                 }`}
               >
                 <input
@@ -283,10 +283,10 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
             <Button onClick={saveRole} disabled={savingRole || selectedRole === role}>
               {savingRole ? "Enregistrement..." : "Enregistrer mon rôle"}
             </Button>
-            {roleMessage && <p className="text-sm text-gray-600">{roleMessage}</p>}
+            {roleMessage && <p className="text-sm text-muted-foreground">{roleMessage}</p>}
           </div>
           {canDrive(selectedRole) && !isDriver && (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Une fois enregistré, vous pourrez ajouter votre véhicule et vos préférences.
             </p>
           )}
@@ -321,16 +321,16 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
               {vehicles.map((vehicle) => (
                 <div
                   key={vehicle.id}
-                  className="flex items-start justify-between gap-3 rounded-lg border border-gray-200 p-3"
+                  className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
                 >
                   <div className="text-sm">
-                    <p className="font-semibold text-gray-900">
+                    <p className="font-semibold text-darker">
                       {vehicle.brand} {vehicle.model} · {vehicle.color}
                     </p>
-                    <p className="text-gray-600">
+                    <p className="text-muted-foreground">
                       {vehicle.licensePlate} · {ENERGY_LABELS[vehicle.energyType]} · {vehicle.seats} places
                     </p>
-                    <p className="text-gray-500">
+                    <p className="text-muted-foreground">
                       1re immatriculation : {new Date(vehicle.firstRegistrationDate).toLocaleDateString("fr-FR")}
                     </p>
                   </div>
@@ -346,7 +346,7 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
               ))}
 
               {showVehicleForm && (
-                <form onSubmit={addVehicle} className="space-y-4 rounded-lg border border-gray-200 p-4">
+                <form onSubmit={addVehicle} className="space-y-4 rounded-lg border border-border p-4">
                   {vehicleErrors.general && <p className="text-sm text-red-600">{vehicleErrors.general}</p>}
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -408,7 +408,7 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
                         onChange={(e) =>
                           setVehicleForm({ ...vehicleForm, energyType: e.target.value as Vehicle["energyType"] })
                         }
-                        className="w-full h-9 px-3 border border-gray-300 rounded-md bg-white text-sm"
+                        className="w-full h-9 px-3 border border-border rounded-md bg-white text-sm"
                       >
                         {Object.entries(ENERGY_LABELS).map(([value, label]) => (
                           <option key={value} value={value}>
@@ -502,14 +502,14 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
                     {preferences.customPreferences.map((pref) => (
                       <li
                         key={pref}
-                        className="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-800"
+                        className="flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-sm text-darker"
                       >
                         {pref}
                         <button
                           type="button"
                           aria-label={`Retirer ${pref}`}
                           onClick={() => removeCustomPreference(pref)}
-                          className="text-gray-500 hover:text-red-600"
+                          className="text-muted-foreground hover:text-red-600"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -523,7 +523,7 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
                 <Button onClick={savePreferences} disabled={savingPreferences}>
                   {savingPreferences ? "Enregistrement..." : "Enregistrer mes préférences"}
                 </Button>
-                {preferencesMessage && <p className="text-sm text-gray-600">{preferencesMessage}</p>}
+                {preferencesMessage && <p className="text-sm text-muted-foreground">{preferencesMessage}</p>}
               </div>
             </CardContent>
           </Card>
