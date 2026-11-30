@@ -149,10 +149,11 @@ export default function LoginPage() {
               {/* Test Accounts Info (for development) */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
                 <p className="text-xs text-blue-800 font-medium mb-1">Comptes de test :</p>
-                <p className="text-xs text-blue-700">Admin : admin@ecoride.fr</p>
-                <p className="text-xs text-blue-700">Employé : employe@ecoride.fr</p>
-                <p className="text-xs text-blue-700">Utilisateur : user@ecoride.fr</p>
-                <p className="text-xs text-blue-700 mt-1">Mot de passe : Test1234!</p>
+                <p className="text-xs text-blue-700">Admin : admin@ecoride.com</p>
+                <p className="text-xs text-blue-700">Employé : employee@ecoride.com</p>
+                <p className="text-xs text-blue-700">Chauffeur : driver@ecoride.com</p>
+                <p className="text-xs text-blue-700">Passager : passenger@ecoride.com</p>
+                <p className="text-xs text-blue-700 mt-1">Mot de passe : Password123!</p>
               </div>
             </form>
           </CardContent>
