@@ -60,7 +60,7 @@ export default function AdminPage() {
 
       if (response.ok) {
         const data = await response.json();
-        setAnalytics(data);
+        setAnalytics(data.data);
       } else {
         console.error("Failed to fetch analytics");
       }
@@ -256,7 +256,7 @@ export default function AdminPage() {
               <div>
                 <p className="text-sm text-orange-100 mb-1">Total Crédits Plateforme</p>
                 <p className="text-3xl font-bold text-white">
-                  {analytics.stats.totalCredits} €
+                  {analytics.stats.totalCredits} crédits
                 </p>
               </div>
               <div className="text-4xl">💰</div>

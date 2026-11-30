@@ -160,15 +160,15 @@ export default function ContactPage() {
         {/* Legal Links */}
         <div className="mt-8 text-center">
           <p className="text-sm text-gray-500">
-            <a href="/mentions-legales" className="hover:text-primary">
+            <a href="/legal/mentions-legales" className="hover:text-primary">
               Mentions légales
             </a>
             {" • "}
-            <a href="/politique-confidentialite" className="hover:text-primary">
+            <a href="/legal/privacy" className="hover:text-primary">
               Politique de confidentialité
             </a>
             {" • "}
-            <a href="/cgu" className="hover:text-primary">
+            <a href="/legal/terms" className="hover:text-primary">
               CGU
             </a>
           </p>
