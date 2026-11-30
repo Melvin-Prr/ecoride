@@ -301,7 +301,7 @@ git commit -m "docs: update README with deployment steps"
 
 ### Application déployée
 
-**URL de production** : _à compléter après le déploiement_
+**URL de production** : https://ecoride-ebon.vercel.app
 
 ### Étapes de déploiement (Vercel + Neon + MongoDB Atlas)
 
