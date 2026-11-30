@@ -32,7 +32,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
   };
 
   return (
-    <Card className="lg:sticky lg:top-24">
+    <Card className="gap-4">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <span>Filtres</span>
@@ -64,10 +64,10 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <Label className="flex items-center gap-2">
-              <Euro className="h-4 w-4 text-secondary" />
+              <Euro className="h-4 w-4 text-accent-amber" />
               Prix maximum
             </Label>
-            <span className="text-sm font-semibold text-secondary">
+            <span className="text-sm font-semibold text-accent-amber">
               {filters.maxPrice} crédits
             </span>
           </div>
@@ -114,7 +114,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <Label className="flex items-center gap-2">
-              <Star className="h-4 w-4 text-yellow-500" />
+              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
               Note minimum
             </Label>
             <span className="text-sm font-semibold text-primary">
@@ -148,7 +148,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
               )}
               {filters.maxPrice < 100 && (
                 <div className="flex items-center gap-1">
-                  <Euro className="h-3 w-3 text-secondary" />
+                  <Euro className="h-3 w-3 text-accent-amber" />
                   <span>Max {filters.maxPrice} crédits</span>
                 </div>
               )}

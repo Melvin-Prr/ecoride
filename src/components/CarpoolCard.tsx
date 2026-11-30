@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, Clock, Users, Star, Leaf, Euro } from "lucide-react";
+import { Star, Leaf, Users, ArrowRight, Calendar } from "lucide-react";
 
 interface CarpoolCardProps {
   id: string;
@@ -12,6 +11,7 @@ interface CarpoolCardProps {
   arrivalTime: string;
   availableSeats: number;
   platformPrice: number;
+  durationMinutes?: number | null;
   driver: {
     pseudo: string;
     rating?: number;
@@ -19,6 +19,13 @@ interface CarpoolCardProps {
   vehicle: {
     energyType: string;
   };
+}
+
+function formatDuration(minutes?: number | null) {
+  if (!minutes || minutes <= 0) return null;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${h}h${m > 0 ? String(m).padStart(2, "0") : ""}`;
 }
 
 export default function CarpoolCard({
@@ -30,10 +37,12 @@ export default function CarpoolCard({
   arrivalTime,
   availableSeats,
   platformPrice,
+  durationMinutes,
   driver,
   vehicle,
 }: CarpoolCardProps) {
   const isEco = vehicle.energyType === "ELECTRIC";
+  const duration = formatDuration(durationMinutes);
   const formattedDate = new Date(departureDate).toLocaleDateString("fr-FR", {
     weekday: "short",
     day: "numeric",
@@ -41,81 +50,77 @@ export default function CarpoolCard({
   });
 
   return (
-    <Card className="hover:shadow-lg transition-shadow duration-200 border-gray-200">
-      <CardContent className="pt-6">
-        {/* Route Info */}
-        <div className="mb-4">
-          <div className="flex items-start gap-3">
-            <MapPin className="h-5 w-5 text-primary mt-1 shrink-0" />
-            <div className="flex-1">
-              <p className="font-semibold text-gray-900">{departure}</p>
-              <div className="h-8 border-l-2 border-gray-300 ml-2"></div>
-              <p className="font-semibold text-gray-900">{destination}</p>
+    <article className="rounded-xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md md:p-6">
+      {/* Route & price */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-1 items-center gap-3 md:gap-4">
+          <div>
+            <p className="font-heading text-lg font-semibold text-darker">{departureTime}</p>
+            <p className="text-sm text-muted-foreground">{departure}</p>
+          </div>
+          <div className="flex min-w-12 flex-1 flex-col items-center md:max-w-40">
+            {duration && <span className="text-xs font-medium text-muted-foreground">{duration}</span>}
+            <div className="flex w-full items-center" aria-hidden="true">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
+              <span className="h-0.5 flex-1 bg-border" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
             </div>
+          </div>
+          <div>
+            <p className="font-heading text-lg font-semibold text-darker">{arrivalTime}</p>
+            <p className="text-sm text-muted-foreground">{destination}</p>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="font-heading text-2xl font-bold text-darker">{platformPrice}</p>
+          <p className="text-xs text-muted-foreground">crédits / place</p>
+        </div>
+      </div>
+
+      <div className="my-4 h-px bg-border" />
+
+      {/* Driver, badges, action */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+            {driver.pseudo.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <p className="font-medium text-darker">{driver.pseudo}</p>
+            {driver.rating ? (
+              <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                {driver.rating.toFixed(1)}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Nouveau conducteur</p>
+            )}
           </div>
         </div>
 
-        {/* Date & Time */}
-        <div className="flex items-center gap-4 mb-4 text-sm text-gray-600">
-          <div className="flex items-center gap-1">
-            <Calendar className="h-4 w-4" />
-            <span>{formattedDate}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Clock className="h-4 w-4" />
-            <span>{departureTime} - {arrivalTime}</span>
-          </div>
-        </div>
-
-        {/* Driver & Vehicle Info */}
-        <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-              <span className="text-primary font-semibold">
-                {driver.pseudo.charAt(0).toUpperCase()}
-              </span>
-            </div>
-            <div>
-              <p className="font-medium text-gray-900">{driver.pseudo}</p>
-              {driver.rating && (
-                <div className="flex items-center gap-1">
-                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  <span className="text-sm text-gray-600">{driver.rating.toFixed(1)}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
+        <div className="flex flex-wrap items-center gap-2">
           {isEco && (
-            <div className="flex items-center gap-1 bg-success/10 text-success px-3 py-1 rounded-full">
-              <Leaf className="h-4 w-4" />
-              <span className="text-xs font-medium">Éco</span>
-            </div>
-          )}
-        </div>
-
-        {/* Seats & Price */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-600">
-            <Users className="h-5 w-5" />
-            <span className="text-sm">
-              {availableSeats} {availableSeats > 1 ? "places" : "place"}
+            <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-success">
+              <Leaf className="h-3.5 w-3.5" />
+              Trajet éco
             </span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <Euro className="h-5 w-5 text-secondary" />
-            <span className="text-2xl font-bold text-secondary">{platformPrice}</span>
-            <span className="text-sm text-gray-500">crédits</span>
-          </div>
+          )}
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-dark">
+            <Users className="h-3.5 w-3.5" />
+            {availableSeats} {availableSeats > 1 ? "places" : "place"}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-dark">
+            <Calendar className="h-3.5 w-3.5" />
+            {formattedDate}
+          </span>
+          <Button asChild size="sm" className="w-full sm:w-auto">
+            <Link href={`/covoiturages/${id}`}>
+              Voir le détail
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
-      </CardContent>
-
-      <CardFooter className="bg-gray-50 border-t border-gray-200">
-        <Button asChild className="w-full">
-          <Link href={`/covoiturages/${id}`}>Voir les détails</Link>
-        </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   );
 }
