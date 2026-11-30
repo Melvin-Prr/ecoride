@@ -153,8 +153,8 @@ export default function Header() {
                   <div className="flex items-center gap-2 px-4 py-2 bg-surface rounded-md">
                     <User className="h-5 w-5 text-darker" />
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">{user.pseudo}</p>
-                      <p className="text-sm text-gray-600 flex items-center gap-1">
+                      <p className="font-semibold text-darker">{user.pseudo}</p>
+                      <p className="text-sm text-muted-foreground flex items-center gap-1">
                         <Coins className="h-3 w-3 text-accent-amber" />
                         {user.credits} crédits
                       </p>

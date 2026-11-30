@@ -55,7 +55,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
               Voiture électrique uniquement
             </Label>
           </div>
-          <p className="text-xs text-gray-500 ml-6">
+          <p className="text-xs text-muted-foreground ml-6">
             Afficher seulement les voyages écologiques (véhicule électrique)
           </p>
         </div>
@@ -79,7 +79,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
             step={5}
             className="w-full"
           />
-          <div className="flex justify-between text-xs text-gray-500">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <span>0</span>
             <span>100</span>
           </div>
@@ -104,7 +104,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
             step={30}
             className="w-full"
           />
-          <div className="flex justify-between text-xs text-gray-500">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <span>1h</span>
             <span>12h</span>
           </div>
@@ -129,7 +129,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
             step={0.5}
             className="w-full"
           />
-          <div className="flex justify-between text-xs text-gray-500">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <span>Toutes</span>
             <span>5 ⭐</span>
           </div>
@@ -137,9 +137,9 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
 
         {/* Applied Filters Summary */}
         {(filters.ecoOnly || filters.maxPrice < 100 || filters.maxDuration < DEFAULT_FILTERS.maxDuration || filters.minRating > 0) && (
-          <div className="pt-4 border-t border-gray-200">
-            <p className="text-xs font-medium text-gray-700 mb-2">Filtres actifs :</p>
-            <div className="space-y-1 text-xs text-gray-600">
+          <div className="pt-4 border-t border-border">
+            <p className="text-xs font-medium text-darker mb-2">Filtres actifs :</p>
+            <div className="space-y-1 text-xs text-muted-foreground">
               {filters.ecoOnly && (
                 <div className="flex items-center gap-1">
                   <Leaf className="h-3 w-3 text-success" />
