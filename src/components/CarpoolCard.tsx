@@ -82,7 +82,7 @@ export default function CarpoolCard({
       {/* Driver, badges, action */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface font-semibold text-darker">
             {driver.pseudo.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -100,7 +100,7 @@ export default function CarpoolCard({
 
         <div className="flex flex-wrap items-center gap-2">
           {isEco && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-success">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-darker">
               <Leaf className="h-3.5 w-3.5" />
               Trajet éco
             </span>

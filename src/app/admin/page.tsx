@@ -263,7 +263,7 @@ export default function AdminPage() {
         variant={u.suspended ? "outline" : "ghost"}
         onClick={() => handleSuspendUser(u.id, !u.suspended)}
         disabled={actionLoading === `suspend-${u.id}`}
-        className={u.suspended ? "" : "text-red-600 hover:bg-red-50 hover:text-red-700"}
+        className={u.suspended ? "" : "text-red-600 hover:bg-surface hover:text-red-700"}
       >
         {actionLoading === `suspend-${u.id}`
           ? "..."
@@ -353,7 +353,7 @@ export default function AdminPage() {
                 <tr key={u.id} className="border-b border-border last:border-0 hover:bg-surface">
                   <td className="py-3 pr-2">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface font-semibold text-darker">
                         {u.pseudo.charAt(0).toUpperCase()}
                       </div>
                       <div>
@@ -385,7 +385,7 @@ export default function AdminPage() {
           {analytics.recentUsers.map((u) => (
             <li key={u.id} className="rounded-lg border border-border p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface font-semibold text-darker">
                   {u.pseudo.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">

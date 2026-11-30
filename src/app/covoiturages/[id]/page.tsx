@@ -213,7 +213,7 @@ export default function CarpoolDetailPage() {
                 <div className="flex items-start justify-between">
                   <CardTitle className="font-heading text-xl md:text-2xl">Détails du trajet</CardTitle>
                   {isEco && (
-                    <div className="flex items-center gap-1 bg-green-100 text-success px-3 py-1 rounded-full">
+                    <div className="flex items-center gap-1 border border-border text-darker px-3 py-1 rounded-full">
                       <Leaf className="h-4 w-4" />
                       <span className="text-sm font-medium">Écologique</span>
                     </div>
@@ -225,14 +225,14 @@ export default function CarpoolDetailPage() {
                 <ol className="relative space-y-6 pl-8">
                   <span className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-border" aria-hidden="true" />
                   <li className="relative">
-                    <span className="absolute -left-8 top-1.5 h-4 w-4 rounded-full border-4 border-accent bg-primary" aria-hidden="true" />
+                    <span className="absolute -left-8 top-1.5 h-4 w-4 rounded-full border-4 border-white bg-primary ring-1 ring-border" aria-hidden="true" />
                     <p className="font-heading text-lg font-semibold text-darker">
                       {carpool.departureTime} · {carpool.departure}
                     </p>
                     <p className="text-sm text-muted-foreground">Départ</p>
                   </li>
                   <li className="relative">
-                    <span className="absolute -left-8 top-1.5 h-4 w-4 rounded-full border-4 border-accent bg-primary" aria-hidden="true" />
+                    <span className="absolute -left-8 top-1.5 h-4 w-4 rounded-full border-4 border-white bg-primary ring-1 ring-border" aria-hidden="true" />
                     <p className="font-heading text-lg font-semibold text-darker">
                       {carpool.arrivalTime} · {carpool.destination}
                     </p>
@@ -326,8 +326,8 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.smokingAllowed
-                          ? "bg-green-100 text-success"
-                          : "bg-red-100 text-red-600"
+                          ? "bg-surface text-success"
+                          : "bg-surface text-red-600"
                       }`}
                     >
                       <Cigarette className="h-5 w-5" />
@@ -342,8 +342,8 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.petsAllowed
-                          ? "bg-green-100 text-success"
-                          : "bg-red-100 text-red-600"
+                          ? "bg-surface text-success"
+                          : "bg-surface text-red-600"
                       }`}
                     >
                       <Dog className="h-5 w-5" />
@@ -358,8 +358,8 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.musicAllowed
-                          ? "bg-green-100 text-success"
-                          : "bg-red-100 text-red-600"
+                          ? "bg-surface text-success"
+                          : "bg-surface text-red-600"
                       }`}
                     >
                       <Music className="h-5 w-5" />
@@ -374,8 +374,8 @@ export default function CarpoolDetailPage() {
                     <div
                       className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                         carpool.preferences.talkingAllowed
-                          ? "bg-green-100 text-success"
-                          : "bg-red-100 text-red-600"
+                          ? "bg-surface text-success"
+                          : "bg-surface text-red-600"
                       }`}
                     >
                       <MessageCircle className="h-5 w-5" />
@@ -451,7 +451,7 @@ export default function CarpoolDetailPage() {
                 {/* Driver Info */}
                 <div>
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="h-14 w-14 rounded-full bg-accent flex items-center justify-center">
+                    <div className="h-14 w-14 rounded-full bg-surface flex items-center justify-center">
                       <span className="text-primary font-bold text-2xl">
                         {carpool.driver.pseudo.charAt(0).toUpperCase()}
                       </span>

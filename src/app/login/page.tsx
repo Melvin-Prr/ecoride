@@ -135,7 +135,7 @@ export default function LoginPage() {
             </div>
 
             {/* Test Accounts Info (for development) */}
-            <div className="bg-accent border border-accent rounded-lg p-3 mt-4">
+            <div className="bg-surface border border-border rounded-lg p-3 mt-4">
               <p className="text-xs text-dark font-medium mb-1">Comptes de test :</p>
               <p className="text-xs text-primary">Admin : admin@ecoride.com</p>
               <p className="text-xs text-primary">Employé : employee@ecoride.com</p>

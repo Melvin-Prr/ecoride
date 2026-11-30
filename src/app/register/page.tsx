@@ -191,7 +191,7 @@ export default function RegisterPage() {
             </Button>
 
             {/* Welcome Credits Info */}
-            <div className="bg-green-100 border border-success/30 rounded-lg p-3">
+            <div className="bg-surface border border-border rounded-lg p-3">
               <p className="text-sm text-success text-center">
                 🎉 Recevez <strong>20 crédits</strong> offerts à l&apos;inscription !
               </p>

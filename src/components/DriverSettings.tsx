@@ -264,7 +264,7 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
               <label
                 key={value}
                 className={`flex items-center gap-2 rounded-lg border p-3 cursor-pointer transition ${
-                  selectedRole === value ? "border-primary bg-primary/5" : "border-border hover:border-border"
+                  selectedRole === value ? "border-primary bg-white" : "border-border hover:border-border"
                 }`}
               >
                 <input
@@ -313,7 +313,7 @@ export default function DriverSettings({ token, role, onRoleChange }: DriverSett
             </CardHeader>
             <CardContent className="space-y-4">
               {vehicles.length === 0 && !showVehicleForm && (
-                <p className="text-sm text-orange-700 bg-orange-50 rounded-lg p-3">
+                <p className="text-sm text-darker bg-surface rounded-lg p-3">
                   Ajoutez au moins un véhicule pour pouvoir proposer un trajet.
                 </p>
               )}

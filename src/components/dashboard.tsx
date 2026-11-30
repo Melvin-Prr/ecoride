@@ -35,10 +35,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 }
 
 const tones = {
-  primary: "bg-accent text-primary",
-  amber: "bg-amber-100 text-accent-amber",
-  green: "bg-green-100 text-success",
-  red: "bg-red-100 text-red-600",
+  primary: "bg-surface text-primary",
+  amber: "bg-surface text-accent-amber",
+  green: "bg-surface text-success",
+  red: "bg-surface text-red-600",
 };
 
 export function StatCard({
@@ -117,28 +117,26 @@ export function EmptyState({
   );
 }
 
-const badgeTones = {
-  neutral: "bg-surface text-dark",
-  primary: "bg-accent text-primary",
-  green: "bg-green-100 text-success",
-  amber: "bg-amber-100 text-accent-amber",
-  red: "bg-red-100 text-red-700",
+/** Sober badges: neutral outline, the tone only colours a small status dot. */
+const badgeDots = {
+  neutral: null,
+  primary: "bg-primary",
+  green: "bg-success",
+  amber: "bg-accent-amber",
+  red: "bg-red-600",
 };
 
 export function StatusBadge({
   tone = "neutral",
   children,
 }: {
-  tone?: keyof typeof badgeTones;
+  tone?: keyof typeof badgeDots;
   children: React.ReactNode;
 }) {
+  const dot = badgeDots[tone];
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium",
-        badgeTones[tone]
-      )}
-    >
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-2.5 py-1 text-xs font-medium text-darker">
+      {dot && <span className={cn("h-1.5 w-1.5 rounded-full", dot)} aria-hidden="true" />}
       {children}
     </span>
   );

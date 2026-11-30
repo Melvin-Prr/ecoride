@@ -211,10 +211,10 @@ export default function CreateCarpoolPage() {
         </div>
 
         {vehicles.length === 0 && (
-          <Card className="mb-6 border-orange-200 bg-orange-50">
+          <Card className="mb-6">
             <CardContent className="pt-6">
               <div className="flex items-start gap-4">
-                <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
+                <AlertCircle className="h-6 w-6 text-accent-amber shrink-0 mt-1" />
                 <div>
                   <h3 className="font-semibold text-darker mb-2">Aucun véhicule enregistré</h3>
                   <p className="text-muted-foreground mb-3">

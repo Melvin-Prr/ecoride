@@ -66,7 +66,7 @@ export default function Header() {
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={`rounded-md px-4 py-2 font-medium transition ${
                   isActive(link.href)
-                    ? "bg-accent text-primary"
+                    ? "bg-surface text-primary"
                     : "text-darker hover:bg-surface hover:text-primary"
                 }`}
               >
@@ -117,7 +117,7 @@ export default function Header() {
           {/* Mobile Menu Button */}
           <button
             onClick={toggleMobileMenu}
-            className="md:hidden p-2 rounded-md bg-surface hover:bg-accent transition"
+            className="md:hidden p-2 rounded-md bg-surface hover:bg-border transition"
             aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={mobileMenuOpen}
           >
@@ -139,7 +139,7 @@ export default function Header() {
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={`block rounded-md px-3 py-2 font-medium transition ${
                   isActive(link.href)
-                    ? "bg-accent text-primary"
+                    ? "bg-surface text-primary"
                     : "text-darker hover:bg-surface"
                 }`}
                 onClick={() => setMobileMenuOpen(false)}

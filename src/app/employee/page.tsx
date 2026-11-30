@@ -263,7 +263,7 @@ export default function EmployeePage() {
                       {incident.departureTime} → {incident.arrivalTime}
                     </p>
                   </div>
-                  <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-700">
+                  <span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
                     Signalé le {new Date(incident.reportedAt).toLocaleDateString("fr-FR")}
                   </span>
                 </div>

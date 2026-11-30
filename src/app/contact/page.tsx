@@ -19,7 +19,7 @@ export default function ContactPage() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-lg bg-accent flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-surface flex items-center justify-center">
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <span>Email</span>
@@ -42,7 +42,7 @@ export default function ContactPage() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-surface flex items-center justify-center">
                   <Phone className="h-6 w-6 text-secondary" />
                 </div>
                 <span>Téléphone</span>
@@ -63,7 +63,7 @@ export default function ContactPage() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-lg bg-accent flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-surface flex items-center justify-center">
                   <MapPin className="h-6 w-6 text-primary" />
                 </div>
                 <span>Adresse</span>
@@ -84,7 +84,7 @@ export default function ContactPage() {
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-surface flex items-center justify-center">
                   <Clock className="h-6 w-6 text-secondary" />
                 </div>
                 <span>Horaires</span>

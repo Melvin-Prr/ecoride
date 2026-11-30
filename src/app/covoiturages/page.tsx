@@ -185,7 +185,7 @@ function CarpoolsContent() {
                         onClick={() => setSort(value)}
                         className={`flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition ${
                           sort === value
-                            ? "bg-accent font-medium text-primary"
+                            ? "bg-surface font-medium text-primary"
                             : "text-muted-foreground hover:bg-surface hover:text-darker"
                         }`}
                       >
@@ -217,10 +217,10 @@ function CarpoolsContent() {
                   ))}
                 </div>
               ) : carpools.length > 0 ? (
-                <Card className="border-orange-200 bg-orange-50">
+                <Card>
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-4">
-                      <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
+                      <AlertCircle className="h-6 w-6 text-accent-amber shrink-0 mt-1" />
                       <div>
                         <h3 className="font-semibold text-darker mb-2">Aucun trajet ne correspond à vos filtres</h3>
                         <Button variant="outline" size="sm" onClick={() => setFilters(DEFAULT_FILTERS)}>
@@ -231,10 +231,10 @@ function CarpoolsContent() {
                   </CardContent>
                 </Card>
               ) : (
-                <Card className="border-orange-200 bg-orange-50">
+                <Card>
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-4">
-                      <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
+                      <AlertCircle className="h-6 w-6 text-accent-amber shrink-0 mt-1" />
                       <div>
                         <h3 className="font-semibold text-darker mb-2">
                           Aucun covoiturage disponible pour cette recherche

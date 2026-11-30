@@ -65,7 +65,7 @@ export default function TripFeedback({ booking, token, onChange }: TripFeedbackP
 
   if (booking.validation === "PENDING") {
     return (
-      <div className="mt-4 rounded-lg border border-accent bg-accent p-4 space-y-3">
+      <div className="mt-4 rounded-lg border border-border bg-surface p-4 space-y-3">
         <p className="font-medium text-darker">Le trajet est terminé. Comment s&apos;est-il passé ?</p>
         {mode === "choice" ? (
           <div className="flex gap-2 flex-wrap">
