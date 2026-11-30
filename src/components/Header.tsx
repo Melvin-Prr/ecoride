@@ -5,13 +5,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Menu, X, User, LogOut, Coins } from "lucide-react";
+import { Menu, X, User, LogOut, Coins, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const router = useRouter();
+
+  // Staff accounts get a shortcut to their workspace
+  const staffSpace =
+    user?.role === "ADMIN"
+      ? { href: "/admin", label: "Administration" }
+      : user?.role === "EMPLOYEE"
+        ? { href: "/employee", label: "Espace employé" }
+        : null;
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
@@ -69,6 +77,14 @@ export default function Header() {
                   <Coins className="h-4 w-4 text-secondary" />
                   <span className="font-semibold">{user.credits} crédits</span>
                 </div>
+                {staffSpace && (
+                  <Button asChild>
+                    <Link href={staffSpace.href}>
+                      <LayoutDashboard className="h-4 w-4 mr-2" />
+                      {staffSpace.label}
+                    </Link>
+                  </Button>
+                )}
                 <Button asChild variant="outline">
                   <Link href="/profile">
                     <User className="h-4 w-4 mr-2" />
@@ -143,6 +159,14 @@ export default function Header() {
                       </p>
                     </div>
                   </div>
+                  {staffSpace && (
+                    <Button asChild className="w-full">
+                      <Link href={staffSpace.href} onClick={() => setMobileMenuOpen(false)}>
+                        <LayoutDashboard className="h-4 w-4 mr-2" />
+                        {staffSpace.label}
+                      </Link>
+                    </Button>
+                  )}
                   <Button asChild variant="outline" className="w-full">
                     <Link href="/profile" onClick={() => setMobileMenuOpen(false)}>
                       Mon profil
